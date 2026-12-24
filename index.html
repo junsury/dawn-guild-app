@@ -1085,7 +1085,7 @@ const TLJ={head:'교장',teach:'강사',forge:'대장장이',train:'사감',stor
  tlC=()=>{const w=CK.map(c=>1+TT3.reduce((a,k)=>a+(tlAt(k)?.c==c?.5*tlE(k):0),0));let x=R()*w.reduce((a,b)=>a+b,0);for(let i=0;i<6;i++)if((x-=w[i])<0)return CK[i];return pick(CK)},
  tlLs=c=>TT3.flatMap(k=>{const t=tlAt(k);return t&&t.c==c&&t.ls||[]}),
  TLI=14400,TLN=3,TLB=12,TLP=30,tBase=()=>2500*cur(ilv(G.mx),1.15,1.1),tCost=t=>Math.round(tBase()*[3,12,50][t.g]),tDay=()=>new Date().toDateString(),callC=()=>Math.round(tBase()*4*2**(G.tcd==tDay()?G.tcn:0)),
- tFree=()=>G.hrs.filter(t=>!Object.values(G.ts).includes(t.id)),tBench=()=>tFree().filter(t=>!t.gd),tNeed=()=>TSE.filter(s=>tOpen(s[0])&&!tlAt(s[0])).map(s=>s[0]),
+ tFree=()=>(G.hrs||[]).filter(t=>!Object.values(G.ts||{}).includes(t.id)),tBench=()=>tFree().filter(t=>!t.gd),tNeed=()=>TSE.filter(s=>tOpen(s[0])&&!tlAt(s[0])).map(s=>s[0]),
  APT={mentor2:'head',xp1:'head',xp0:'head',hero2:'head',gold2:'forge',luck1:'forge',mst:'teach',skill1:'teach',star2:'teach',gold1:'tavern',gold0:'tavern',mv0:'tavern',cmd1:'tavern',mat1:'store',mat0:'store',ess1:'church',grace:'church',und:'train',late1:'train',grd1:'train',vit:'train',hp0:'train'};
 function mkT(j){const op=TSE.filter(s=>tOpen(s[0])).map(s=>s[0]),nd=tNeed(),w=[...op,...nd,...nd],x=R();G.tpp=(G.tpp||0)+1;const g=x<.05||G.tpp>=TLP?2:x<.3?1:0;if(g>1)G.tpp=0;return{id:G.nid++,n:nameFor([...G.ms,...G.guests,...G.hrs,...G.tc].map(x=>x.n)),c:tlCk(),g,gr:g+1,j:j||tJob(pick(w.length?w:['head'])),eq:{}}}
 const tlCk=()=>pick(CK);
@@ -2752,7 +2752,7 @@ let quitT;$('go').onclick=()=>{if(cur1==TW){if(!quit){quit=1;clearTimeout(quitT)
 /* 안드로이드 앱의 뒤로 가기: 할 일이 있으면 true, 마을이면 false(앱을 내린다) */
 function appBack(){if(!started||G.intro)return false;if(BW){if($('br').classList.contains('on'))$('br').querySelector('#brx').click();else bQuit();return true}if($('rev').style.display=='flex'){if($('rx').style.display!='none')$('rx').click();return true}if($('pick').style.display=='flex')return true;if(shown()){const s=$('sheet'),b=s.querySelector('.bk')||s.querySelector('.x');b.click();return true}if(scene=='gr'){goTown();return true}return false}
 let hid=0;document.addEventListener('visibilitychange',()=>{if(!started||G.intro)return;if(BW){if(document.hidden)hid=Date.now();else if(hid){BW.hid=(BW.hid||0)+(Date.now()-hid)/1000;hid=0}return}if(document.hidden){hid=Date.now();save()}else if(hid){const s=(Date.now()-hid)/1000;hid=0;if(s>90&&!rev&&$('pick').style.display!='flex')back(s);else if(s>5)guestTick(s)}});
-function boot(d){G=d&&d.v==1&&d.nw>7?mig2(d):load()||start();G.saved0=G.saved;G.un.forEach(u=>delete u.air);rebuild();if(!G.intro){$('i1').textContent='소리 켜고 이어하기';$('i2').textContent='조용히 이어하기'}
- sndI();layout();buttons();new ResizeObserver(resize).observe($('stage'));document.fonts?.load('20px "Black Han Sans"','전설 등장').then(()=>started&&panel()).catch(()=>{});requestAnimationFrame(frame)}
+function boot(d){G=d&&d.v==1&&d.nw>7?mig2(d):load()||start();G.saved0=G.saved;G.un.forEach(u=>delete u.air);tInit();rebuild();if(!G.intro){$('i1').textContent='소리 켜고 이어하기';$('i2').textContent='조용히 이어하기'}
+ requestAnimationFrame(frame);sndI();layout();buttons();new ResizeObserver(resize).observe($('stage'));document.fonts?.load('20px "Black Han Sans"','전설 등장').then(()=>started&&panel()).catch(()=>{})}
 rvInit();window.claude?.hot?.snapshot?.(()=>{flush();return{g:G}});if(window.claude?.hot?.ready)window.claude.hot.ready(d=>boot(d?.g));else boot(window.claude?.hot?.data?.g);
 </script></body></html>
