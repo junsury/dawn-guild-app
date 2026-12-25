@@ -335,6 +335,7 @@ button.rtx{display:block;width:100%;text-align:left;font:inherit;color:inherit}.
 .fw.f4 #t3 .psb span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:9;overflow:hidden}.fw.f4 #t3 .psb::after{content:'자세히 ›';display:block;color:#ffd23e;font-size:13.5px;font-weight:700}
 .f4:not(.fw) #t3 .psb span{-webkit-line-clamp:1}.f4:not(.fw) #t3 .t3c>canvas{width:34px;height:38px}
 .q2 .pgf .cod{grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:6px}
+.hv.w2 .hvR:has(>.hvh+.hvA){grid-template-rows:auto 1fr auto}.hv.w2 .hvR:has(>.hvh+.prl+.hvA){grid-template-rows:auto auto 1fr auto}
 </style></head><body><div id="app" data-s="town">
 <div id="stage"><div id="tw"><div id="ti"><canvas id="cv"></canvas><div id="blds" class="twO"></div></div></div><div id="jw" class="twO" role="button" aria-label="용사들의 여정 크게 보기"><canvas id="jc"></canvas><div id="jbs"><b></b><div class="bar"><i></i></div></div><div id="jb"><div class="t"><span id="jn"></span><small id="js"></small><span id="jp"></span></div><div class="l"><i></i></div><canvas id="jd" width="132" height="117"></canvas></div></div>
 <div class="hud"><div id="mon" class="twO"></div><div id="fl" class="grO"></div><div class="bars grO"><div class="bar" id="kb"><i></i></div><small id="ks"></small></div>
@@ -2952,6 +2953,7 @@ function opC(g,t){const k=clamp(t/3.4,0,1),m=(a,b)=>mix(a,b,k);opSky(g,m('#6ab8e
 const gV=e=>!!e&&e.offsetParent!==null,gQ=(s,f)=>[...document.querySelectorAll(s)].find(x=>gV(x)&&(!f||f(x))),gT0=t=>x=>x.textContent.includes(t),gN=k=>()=>!shown()&&gQ(`#nav [data-n=${k}]`),gB=k=>()=>!shown()&&scene=='town'&&gV($('b_'+k))&&$('b_'+k),gH=()=>$('sheet').querySelector('h2')?.textContent||'',hSh=()=>shown()&&!!gQ('#sheet .hv');
 const prW=()=>heroes().find(canPr);
 const TU={
+ meet:{n:'용사 넷 만나기',on:()=>twTop()<3&&heroes().length>0,st:[[gN('ros'),'용사 넷은 벌써 길을 떠났어요. 누가 있는지, 어떤 패시브를 타고났는지 만나 보세요.']],end:()=>hSh()},
  gear:{n:'장비와 가방',on:()=>G.bag.length>0||heroes().some(m=>SLOTS.some(s=>m.eq[s])),st:[[gN('bag'),'첫 장비를 주웠어요! 좋은 건 용사가 알아서 입고, 남는 건 가방에 모여요.']],end:()=>shown()&&gQ('#sheet #as,#sheet #jk')},
  card:{n:'스킬 카드',pk:1,on:()=>$('pick').style.display=='flex'&&gQ('#pick .pki')&&gQ('#pick .pk'),st:[[()=>gQ('#pick .pki'),'먼저 용사를 살펴봐요. 노란 칸이 가장 중요한 능력치예요. 스킬 그림을 누르면 설명이 나와요.',1]],end:()=>$('pick').style.display!='flex'},
  join:{n:'새 모험가',on:()=>G.ms.some(m=>!m.he),st:[[gB('inn'),'새 모험가가 길드에 들어왔어요. 신입생은 아카데미로 찾아와요.']],end:()=>shown()&&gH().startsWith('아카데미')},
@@ -3043,9 +3045,10 @@ function jSync(){if(jOn()!=JO&&scene=='town')layout();if(!jOn())return;const i=j
 function jRun(a,b,c){jRn=true;try{runAll(a,b,c)}finally{jRn=false}}
 /* 여정은 저절로 이어진다. 길목의 주인에게도 저절로 도전한다 */
 const jHero=()=>heroes().filter(m=>!m.q);
+/* 게임을 켜면(jSaid=0) 졌던 곳이라도 기다리지 않고 바로 떠난다 */let jSaid=0;
 function jAuto(busy){let w=G.tw;/* 한 곳에서 너무 오래 끌면 물러난다 */if(w.au&&inTowerRun()){const f=gv(TW).floor;if(w.ff!=f){w.ff=f;w.ft=G.time}else if(G.time-w.ft>150){endTower('fail');w=G.tw}}if(w.au&&w.res){const r=w.res,up=r.top-w.top0;w.res=null;w.au=0;if(scene=='gr'&&cur1==TW)goTown();if(r.why=='fail'){G.jf=up>0?0:Math.min(8,(G.jf||0)+1);G.jq=strQ(jHero(),Math.min(100,r.top));G.jn=G.time+45;G.jw=G.time+Math.min(600,180+120*G.jf)}else {G.jn=G.time+20;G.jf=0}if(up>0)note(`용사들이 여정 ${r.top-1}%까지 나아갔어요`,4);panel();save();return}
- if(busy||w.res||!jOn()||rev||chain||shown()||inTowerRun()||G.time<(G.jn||0))return;const t=gv(TW).top,H=jHero();if(t>100||!H.length||t<2&&H.length<PM)return;/* 진 곳은 그 앞에서 사냥하다가, 강해지거나 몇 분이 지나면 다시 간다. 보스도 저절로 도전한다 */if(G.jf&&strQ(H,t)<G.jq*1.04&&G.time<Math.min(G.jw||0,G.time+600))return;
- startTower(H.map(m=>m.id),t,0,tacOf(),frOf(H));G.tw.au=1}
+ /* 다른 창을 보고 있어도 떠난다. 여정 준비 창에서 직접 고르는 중일 때만 기다린다 */const say=!jSaid;if(say){G.jn=G.jw=0}if(w.res||!jOn()||inTowerRun()||shown()&&$('tg')||G.time<(G.jn||0))return;const t=gv(TW).top,H=jHero();if(t>100||!H.length)return;/* 진 곳은 그 앞에서 사냥하다가, 강해지거나 몇 분이 지나면 다시 간다. 보스도 저절로 도전한다 */if(G.jf&&strQ(H,t)<G.jq*1.04&&G.time<Math.min(G.jw||0,G.time+600))return;
+ startTower(H.map(m=>m.id),t,0,tacOf(),frOf(H));G.tw.au=1;jSaid=1;if(say&&t>1||G.jf)note(t%10==0?`용사들이 ${jBN(t)}에게 도전해요!`:'용사들이 다시 길을 떠났어요!',5)}
 /* 용사를 고치려 하면 저절로 떠난 길은 잠깐 멈춘다 */
 const jHold=()=>{if(!inTowerRun()||!G.tw.au)return false;endTower('left');jAuto(true);G.jn=G.time+60;return true};
 /* 아래 한 줄: 주인에게 도전할 때, 아니면 다음 할 일 */
@@ -3084,6 +3087,8 @@ function t3Z(m){const d=el('div','t3z');for(const k in m.sk){const b=el('div',''
 function triS(){if(!G.tri)return;triP=null;const e=sheet(`<h2>전설 패시브 신입 셋</h2><p>첫 보스를 쓰러뜨렸다는 소문을 듣고 왔어요. <b style="color:var(--ink)">한 명만</b> 길드에 들어와요. 들어오면 바로 Lv ${Math.min(30,...heroes().map(h=>h.lv))}이 되고 스킬도 더 배워요.</p><div id="t3"></div><button class="btn pri" id="t3g" disabled>한 명을 골라 주세요</button>`);
  G.tri.forEach(m=>{const n=heroes().filter(h=>h.c==m.c).length,b=el('button','t3c',`<div class="t3h"><b>${gdH(m)} ${m.n}</b><small style="color:${CL[m.c].c}">${CL[m.c].n}</small><small>능력치 합 ${statS(m)}<u> 지금 용사 중 ${n}명</u></small></div>${t3St(m)}${psB(m)}`);b.append(t3Sk(m),t3Z(m));b.querySelector('.psb').addEventListener('click',()=>{if($('sheet').matches('.f3:not(.fw),.f4'))ask(psB(m),[])});b.prepend(full1({...m,jz:.95},84,96));b.onclick=()=>{triP=m;snd('tap');e.querySelectorAll('.t3c').forEach(x=>x.classList.toggle('on',x==b));const g=$('t3g');g.disabled=false;g.textContent=`${CL[m.c].n} ${josa(m.n,'을','를')} 받기`};$('t3').append(b)});
  $('t3g').onclick=()=>{const m=triP&&triGet(triP);if(!m)return;snd('d3');flash('#ff8a3a',.9);panel();save();const s=sheet(`<div class="big"><div class="pic" style="flex:none"></div><div><h2>${m.n}</h2><p style="margin:0">${josa(CL[m.c].n,'이','가')} Lv ${m.lv}로 길드에 들어왔어요.</p></div></div>${t3St(m)}${psB(m)}<div id="t3r"></div><div class="two"><button class="btn pri" id="t3h">용사로 세우기</button><button class="btn mid" id="t3k">길드원으로 두기</button></div>`);s.querySelector('.pic').append(full1(m,130,150));$('t3r').append(t3Sk(m));$('t3h').onclick=()=>cmpS(m,null,'he',()=>sheetM(m));$('t3k').onclick=closeS}}
+/* 새 게임: 용사 넷은 이미 길드에 있고, 화면이 열리자마자 길을 떠난다. 누가 있는지는 모험가 화면에서 본다 */
+first=()=>{if(!G.intro||!G.guests.length)return;opStart(()=>{for(const m of [...G.guests]){psSeen(m);m.sn=m.mt1=1;hire(m)}G.intro=0;G.vt=vtNext();flush();goTown();panel();save();jAuto(false);note('용사 넷이 용을 잡으러 길을 떠났어요!',6)})};
 /* ===== 마을 건물 새로 그리기: 저마다 다른 모양, 키우면 건물 자체가 커진다(4레벨, 8레벨) ===== */
 const B2={},b2T=lv=>lv>=8?2:lv>=4?1:0;
 /* 옆면이 보이는 벽: x 왼쪽, w 너비, h 높이, d 옆면 깊이 */
