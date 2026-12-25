@@ -396,6 +396,7 @@ button.rtx{display:block;width:100%;text-align:left;font:inherit;color:inherit}.
 #jt{position:absolute;left:12px;top:calc(10px + env(safe-area-inset-top));font:20px/1.2 var(--h);color:#fff;text-shadow:var(--ol);pointer-events:none}
 #fl em{display:block;font-style:normal;font-size:15px;line-height:1.25;margin-bottom:2px}#fl,#jb .t>*,#jbs b{text-shadow:var(--ol)}
 .tnw{position:relative;display:block;min-width:0}.tnw input{width:100%;height:100%;box-sizing:border-box;padding-right:48px!important}.tnw em{position:absolute;right:12px;top:50%;transform:translateY(-50%);font:600 14.5px/1 "IBM Plex Sans KR",sans-serif;color:var(--mut);pointer-events:none}
+.vol .mut{flex:none;width:72px;height:40px;border-radius:12px;border:2px solid #150d1d;background:#5a4a8a;color:#fff;font:inherit;font-size:15px;font-weight:700}.vol .mut.on{background:#ffd84a;color:#2b1a36}
 </style></head><body><div id="app" data-s="town">
 <div id="stage"><div id="tw"><div id="ti"><canvas id="cv"></canvas><div id="blds" class="twO"></div></div></div><div id="jw" class="twO" role="button" aria-label="용사들의 여정 크게 보기"><canvas id="jc"></canvas><div id="jt">용사들의 여정</div><div id="jbs"><b></b><div class="bar"><i></i></div></div><div id="jb"><div class="t"><span id="jn"></span><small id="js"></small><span id="jp"></span></div><div class="l"><i></i></div><canvas id="jd" width="132" height="117"></canvas></div></div>
 <div class="hud"><div id="mon" class="twO"></div><div id="fl" class="grO"></div><div class="bars grO"><div class="bar" id="kb"><i></i></div><small id="ks"></small></div>
@@ -1596,7 +1597,7 @@ let hbT=0,asT=0,avT=0;function tend(){if(G.intro)return;supChk();sueChk();ldChk(
 let AB=460,A=[],M=[],PR=[],CO=[],DR=[],FX=[],PT=[],TX=[],later=[],mode='hunt',bossM=null,bossT=0,shake=0,stop=0,cine=0,cineC=0,spT=0,eliteIn=28,combo=0,comboT=0,ecl=0,eclT=0,frz=0,frT=0,waitT=0,darkT=0,ZO=[];
 const on={},emit=(k,...a)=>{if(!HEAD&&on[k])on[k](...a)},runsLater=(t,f)=>later.push([t,f]);
 const pt=(x,y,c,n=6,sp=120,o={})=>{if(HEAD)return;for(let i=0;i<n&&PT.length<240;i++){const a=R()*6.28,v=sp*rr(.3,1);PT.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v*.7-(o.up||50),l:0,d:rr(.3,.65)*(o.d||1),c,s:rr(1.6,3.6)*(o.s||1),g:o.g??420})}};
-const txt=(x,y,s,c,z=14,o={})=>{if(z<21&&(x<16||x>384))return;if(!HEAD&&TX.length<(z<14?8:z<20?18:34))TX.push({x:clamp(x+rr(-10,10),30,370),y:y+rr(-8,6),s,c,z,l:0,d:o.d||.7})};
+const txt=(x,y,s,c,z=14,o={})=>{if(G.nod&&(/^-?[\d.]/.test(s)||z<15&&!o.d))return;if(z<21&&(x<16||x>384))return;if(!HEAD&&TX.length<(z<14?8:z<20?18:34))TX.push({x:clamp(x+rr(-10,10),30,370),y:y+rr(-8,6),s,c,z,l:0,d:o.d||.7})};
 const fx=(d,draw)=>{if(!HEAD)FX.push({l:0,d,draw})};
 const boom=(x,y,r,c)=>vfBoom(x,y,r,c);
 const zap=(a,b,c,d)=>vfZap(a,b,c,d);
@@ -1679,7 +1680,7 @@ function enOff(sec){const ps=party();for(let t=sec/60;safe(ps,EN)>=1;){const d=e
 function lord(b){if(!b){if(G.push>0){G.push--;G.k=0;return}mode='clear';waitT=.9;emit('lord');return}
  bossM=null;shake=12;stop=.2;cine=.9;cineC=0;const first=!G.top;if(cur1==EN)enGo(1);if(first)drop(mk(ilv(pf())+1,mq(cur1)%3==2||cur1==EN?legR():2),b.x,b.y);else if(R()<.3*DK())drop(mk(ilv(pf())+1,R()<.02*TEST.leg?legR():2),b.x,b.y);G.top++;if(cur1==JH)jTp();G.k=0;G.mx=Math.max(G.mx,pf()|0);emit('win',cur1,first);M.forEach(m=>{if(!m.dead){m.hp=0;m.add=1;kill(m,2)}});mode='clear';waitT=2.4}
 function floorUp(b){if(cur1!=TW)return lord(b);const f=G.floor,tw=1,first=f>=G.top;if(b&&G.tw.ex){bossM=null;shake=12;stop=.2;cine=.9;cineC=0;emit('win',f,false);M.forEach(m=>{if(!m.dead){m.hp=0;m.add=1;kill(m,2)}});mode='clear';waitT=2.4;return}if(b){bossM=null;shake=12;stop=.2;cine=.9;cineC=0;drop(first?f==10&&firstLeg(party())||mk(ilv(pf())+1,legR()):mk(ilv(pf())+1,R()<.03*TEST.leg*(eyeOn()?2:1)?legR():2),b.x,b.y);emit('win',f,first);M.forEach(m=>{if(!m.dead){m.hp=0;kill(m,2)}})}
- G.mx=Math.max(G.mx,pf()+1|0);twClear(f,first);if(first&&cur1==TW&&f%10==0)jlog('tower',f>99?'여정의 끝에 닿았어요':`여정 ${f}%를 처음 지났어요`);G.top=Math.min(101,Math.max(G.top,f+1));mode='clear';waitT=b?2.4:.9;emit('clear',f)}
+ G.mx=Math.max(G.mx,pf()+1|0);twClear(f,first);if(first&&cur1==TW&&f%10==0)jlog('tower',f>99?'여정의 끝에 닿았어요':`여정 ${f}%를 처음 지났어요`);G.top=Math.min(101,Math.max(G.top,f+1));mode='clear';waitT=b?2.4:.9;if(b)jWin(f);emit('clear',f)}
 function wipe(){if(BTL)return;mode='wipe';waitT=2.2;emit('wipe',G.floor,bossM?bossM.hp/bossM.mx:0)}
 /* 길드장의 응원: 용사는 길드장 한 명마다 좋은 효과만 받는다. 종류는 파티의 목적, 크기는 길드장의 잠재력(보통, A, S) */
 const CHE={xp:{xp:[4,5,7]},gold:{atk:[1.5,2,3]},mat:{hp:[1.5,2,3]},loot:{luck:[2,3,4]},none:{xp:[2,2,2],atk:[.5,.5,.5],hp:[.5,.5,.5]}},CHN={xp:'경험치',atk:'피해',hp:'생명력',luck:'득템 확률'},
@@ -3121,12 +3122,12 @@ function jRun(a,b,c){jRn=true;try{runAll(a,b,c)}finally{jRn=false}}
 const jHero=()=>heroes().filter(m=>!m.q);
 /* 게임을 켜면(jSaid=0) 졌던 곳이라도 기다리지 않고 바로 떠난다 */let jSaid=0;
 function jAuto(busy){let w=G.tw;if(inTowerRun())w.au=1;/* 한 곳에서 너무 오래 끌면 물러난다 */if(w.au&&inTowerRun()){const f=gv(TW).floor;if(w.ff!=f){w.ff=f;w.ft=G.time}else if(G.time-w.ft>150){endTower('fail');w=G.tw}}if(w.au&&w.res){const r=w.res,up=r.top-w.top0;w.res=null;w.au=0;const vw=scene=='gr'&&cur1==TW;let wy='';if(r.why=='fail'&&jHero().length)wy=jFail(r);else{G.jn=G.time+20;G.jf=0;G.jg=null}if(wy)note((up>0?`여정 ${r.top-1}%까지 나아갔어요. `:'')+wy,6);else if(up>0)note(`용사들이 여정 ${r.top-1}%까지 나아갔어요`,4);if(vw)jView(JH);panel();save();return}
- /* 다른 창을 보고 있어도 떠난다. 던전을 크게 보는 중이면 그 화면은 그대로 둔다 */const say=!jSaid;if(say){G.jn=G.jw=0;G.jg=null}if(w.res||!started||G.intro||BW||BTL||inTowerRun()||G.time<(G.jn||0))return;const t=gv(TW).top,H=jHero();if(t>100||!H.length)return;/* 진 곳은 그 앞에서 사냥하다가, 강해지거나 몇 분이 지나면 다시 간다. 보스도 저절로 도전한다 */if(jWait())return;
- const o=cur1;startTower(H.map(m=>m.id),t,0,tacOf(),frOf(H));G.tw.au=1;if(scene=='gr'){if(o==JH||o==TW)jView(TW);else useG(o)}jSaid=1;if(say&&t>1||G.jf)note(t%10==0?`용사들이 ${jBN(t)}에게 도전해요!`:'용사들이 다시 길을 떠났어요!',5)}
+ /* 다른 창을 보고 있어도 떠난다. 던전을 크게 보는 중이면 그 화면은 그대로 둔다 */const say=!jSaid;if(say)G.jn=G.jw=0;if(w.res||!started||G.intro||BW||BTL||inTowerRun()||G.time<(G.jn||0))return;const t=gv(TW).top,H=jHero();if(t>100||!H.length)return;/* 진 곳은 그 앞에서 사냥하다가, 강해지거나 몇 분이 지나면 다시 간다. 보스에게는 이길 만할 때만 간다 */if(jWait()&&!(G.jm&&jGo()>=.6)){if(say&&jBlk()){jSaid=1;note(`${jBN(t)}에게는 아직 벅차요. 사냥하며 강해지면 저절로 도전해요`,6)}if(jBlk())G.jh=1;return}const rdy1=G.jh&&jBS(t);G.jh=G.jm=0;
+ const o=cur1;startTower(H.map(m=>m.id),t,0,tacOf(),frOf(H));G.tw.au=1;if(scene=='gr'){if(o==JH||o==TW)jView(TW);else useG(o)}jSaid=1;if(say&&t>1||G.jf||rdy1)note(t%10==0?rdy1?`이제 해볼 만해요! ${jBN(t)}에게 도전해요!`:`용사들이 ${jBN(t)}에게 도전해요!`:'용사들이 다시 길을 떠났어요!',5)}
 /* 용사를 고치려 하면 저절로 떠난 길은 잠깐 멈춘다 */
 const jHold=()=>{if(!inTowerRun()||!G.tw.au)return false;endTower('left');jAuto(true);G.jn=G.time+60;return true};
 /* 아래 한 줄: 주인에게 도전할 때, 아니면 다음 할 일 */
-function jNext(H,g){if(scene!='town')return null;const t=gv(TW).top;if(!inTowerRun()&&t<=100&&t%10==0&&canGate(t,H)&&H.length)return{t:`${jBN(t)}에게 도전하기`,s:`길을 막고 있어요. ${strong(H,t)[0]}`,f:jNow};if(!inTowerRun()&&t<2&&H.length&&H.length<PM)return{t:'여정 떠나기',s:'용사 넷이 용을 잡으러 가요',f:jNow};
+function jNext(H,g){if(scene!='town')return null;const t=gv(TW).top;if(!inTowerRun()&&t<=100&&t%10==0&&canGate(t,H)&&H.length&&jGo()>=.6)return{t:`${jBN(t)}에게 도전하기`,s:`길을 막고 있어요. ${strong(H,t)[0]}`,f:jNow};if(!inTowerRun()&&t<2&&H.length&&H.length<PM)return{t:'여정 떠나기',s:'용사 넷이 용을 잡으러 가요',f:jNow};
  if(g){const[a,b]=g.p(),x=g.x&&g.x();return{t:g.t,s:x||(b>1?`${a}/${b}`:'눌러서 방법 보기'),f:goalS}}if(!inTowerRun()&&t<=100&&t%10==0)return null;return{t:'길드 둘러보기',s:`다음 신입생까지 ${dur(G.vt)}`,f:()=>roster()}}
 const jBN=t=>t==100?'노을을 삼킨 용':MOB[bossOf(t)].n;
 let jk='';function jHud(){const run=cur1==TW&&inTowerRun(),t=gv(TW).top,f=run?G.floor:t,p=Math.min(100,t-1),x=Math.min(100,p+(run&&f==t&&mode=='hunt'?Math.min(.95,G.k/fk()):0)),bs=run&&mode=='boss'&&bossM;$('jb').querySelector('.l i').style.width=x+'%';$('jbs').style.display=bs?'block':'none';if(bs)$('jbs').querySelector('i').style.transform=`scaleX(${Math.max(0,bossM.hp/bossM.mx)})`;
@@ -3640,10 +3641,10 @@ let pkLs='';const pkLeg=o=>{if(!o.some(k=>SK[k].r==2))return;const s=o.join();if
 const jRest=()=>scene=='gr'&&(cur1==JH||cur1==TW)&&!inTowerRun()&&gv(TW).top<=100&&jHero().length>0,
 jFrM=()=>find(frOf(heroes())),
 jTacB=()=>`작전과 앞장<small>${TAC[tacOf()].n}, ${jFrM()?.n||''}</small>`,
-jRestB=()=>{const s=(G.jn||0)-G.time,w=jTx();return`지금 도전<small>${w?w:s>0?`${dur(s)} 뒤 저절로 떠나요`:'곧 저절로 떠나요'}</small>${jBr()}`},
+jRestB=()=>{const s=(G.jn||0)-G.time,w=jTx();if(jGo()<.6)return`아직 벅차요<small>도전까지 힘 ${jPct()}%. 사냥하며 강해지는 중</small>${jBr()}`;return`지금 도전<small>${w?w:s>0?`${dur(s)} 뒤 저절로 떠나요`:'곧 저절로 떠나요'}</small>${jBr()}`},
 /* 기다림 없이 다음 순간에 다시 떠난다 */
 jSoon=()=>{G.jn=G.jw=G.jf=0;G.jg=null};
-function jNow(){if(!jHero().length)return note('용사들이 의뢰에서 돌아오면 떠나요');jSoon();jAuto(false);if(inTowerRun()){snd('roar');goGr(TW);save()}}
+function jNow(){if(!jHero().length)return note('용사들이 의뢰에서 돌아오면 떠나요');if(jGo()<.6)return note(`${jBN(gv(TW).top)}에게는 아직 벅차요. 힘이 ${jPct()}%예요. 레벨과 장비를 올리면 저절로 도전해요`,5);G.jm=1;jSoon();jAuto(false);if(inTowerRun()){snd('roar');goGr(TW);save()}}
 tower=function(){if(gv(TW).top>100&&!inTowerRun())return twEndS();if(!heroes().length)return hePick();if(inTowerRun())return goGr(TW);mem(JH).length?goGr(JH):jNow()};
 /* 크게 보는 중에 여정이 떠나거나 끝나면, 창을 닫지 않고 보이는 곳만 바꾼다 */
 function jView(i){if(scene!='gr')return;if(i==JH&&!mem(JH).length)return goTown();land0();useG(i);land0();layout();panel()}
@@ -3678,22 +3679,30 @@ dwB=(d,c)=>{const n=dwU(d,c);return n?`<small>새벽 가루 ${n.toLocaleString()
 dwT='여정과 사냥에서 용사들이 모아요. 모자란 재료를 대신해요. 흔한 재료는 1개, 귀한 재료는 10개로 하나를 채워요';
 on.dwb=n=>note(`보스를 처음 이겨 새벽 가루 ${n.toLocaleString()}개를 얻었어요`,5);
 
-/* ---- 다시 떠나기: 졌을 때 얼마나 모자랐는지 보고, 그만큼 강해지면 떠난다 ---- */
-const JNEAR=.1,JGX=3600,
-jPw=t=>{const H=jHero();return{d:strQ(H,t),b:H.reduce((a,m)=>a+calc(m).ehp,0)}},
-jQv=g=>{const p=jPw(g.t);return g.dn?p.d*p.b:p.d};
-let jPc=null;
-/* 다음 도전까지 0~1. 1초에 한 번만 다시 잰다 */
-const jPr=()=>{const g=G.jg;if(!g||g.near)return 0;if(jPc&&jPc.g==g&&Math.abs(G.time-jPc.t)<1&&jPc.u==upT)return jPc.v;const v=clamp(Math.log(jQv(g)/g.q)/Math.log(g.x),0,1)||0;jPc={g,t:G.time,u:upT,v};return v},
-jPct=()=>Math.min(99,Math.floor(jPr()*100)),
-jWait=()=>G.jg&&jHero().length&&G.time<(G.jw||0)&&(G.jg.near||jPr()<1),
-jWhy=g=>g.dn?'버티지 못했어요':'피해가 모자랐어요';
-function jFail(r){const t=Math.min(100,r.top),bs=r.bh>0,g={t,f:r.f,bh:r.bh||0,dn:r.dn?1:0,near:bs&&r.bh<=JNEAR?1:0};g.q=jQv(g);
- /* 보스는 남은 생명력만큼, 가는 길은 못 잡은 무리만큼 */g.x=Math.max(1.04,bs?1/(1-Math.min(.92,r.bh)):1+.3*(1-(r.kp||0)));G.jg=g;G.jf=1;G.jn=G.time+45;G.jw=G.time+(g.near||!bs?300:t<=20?900:JGX);jPc=null;
- return bs?g.near?`아깝게 졌어요! ${jBN(gOf(r.f))}의 생명력이 ${Math.max(1,Math.round(r.bh*100))}% 남았어요. 5분 뒤에 다시 가요`:`${jBN(gOf(r.f))}의 생명력이 ${Math.round(r.bh*100)}% 남았어요. ${jWhy(g)}. 더 강해지면 다시 가요`:`여정 ${r.f-1}%에서 막혔어요. ${jWhy(g)}`}
+/* ---- 보스에게 도전할 만한지: 진짜로 싸운 결과(깎은 생명력)를 기억해 두고 지금 힘과 견준다 ---- */
+const JH12=43200,jBS=t=>t<=100&&t%10==0,jEh=H=>H.reduce((a,m)=>a+calc(m).ehp,0),
+jIds=H=>H.map(m=>m.id).sort((a,b)=>a-b).join(),
+jBld=H=>H.map(m=>[m.id,m.pr||0,m.br||0,...Object.keys(m.sk).sort(),...(m.fu||[]),...SLOTS.map(s=>m.eq[s]).filter(Boolean).map(i=>i.leg||i.set||'')].join('.')).sort().join('|'),
+jHs=x=>{let h=5381;for(let i=0;i<x.length;i++)h=Math.imul(h,33)^x.charCodeAt(i);return h>>>0};
+/* s: 60초 안에 깎는 보스 생명력의 몫(1이면 딱 잡는다), q·b: 그때의 피해와 버티는 힘 */
+function jLrn(H,f,s,lost,dn){if(!H.length)return;G.je={i:jIds(H),k:jHs(jBld(H)),f,s:clamp(s,.02,8),q:strQ(H,f),b:jEh(H),lost:lost?1:0,dn:dn?1:0,t:G.time};jGc=null}
+/* 저절로 이어진 여정에서 보스를 잡은 순간 */
+function jWin(f){const H=party().filter(m=>m.he);if(cur1==TW&&!G.tw.ex&&jBS(f))jLrn(H,f,BT/Math.max(4,BT-Math.max(0,bossT)),0,0)}
+/* 이길 만한 정도. 1 이상이면 도전한다. 0.6 아래는 아직 많이 벅차다 */
+function jGd(H,t){const q=strQ(H,t),e=G.je;if(!e||!e.q||e.i!=jIds(H))return q/.5;let v=e.s*q/e.q;if(e.dn&&e.f==t)v*=jEh(H)/e.b;
+ /* 스킬이나 전설 장비가 바뀌었으면 어림이 틀릴 수 있으니 조금 일찍 가 본다 */return v/((e.lost&&e.f==t?1:1.05)*(e.k!=jHs(jBld(H))?.92:1))}
+let jGc=null;/* 1초에 한 번만 다시 잰다 */
+const jGo=()=>{const t=gv(TW).top,H=jHero();if(!H.length||!jBS(t))return 9;if(jGc&&jGc.t==t&&jGc.n==H.length&&Math.abs(G.time-jGc.a)<1&&jGc.u==upT)return jGc.v;const v=jGd(H,t);jGc={t,n:H.length,a:G.time,u:upT,v};return v},
+jBlk=()=>jGo()<1&&!(G.je&&G.je.f==gv(TW).top&&G.time-G.je.t>JH12),
+jPct=()=>clamp(Math.floor(jGo()*100),1,99),
+/* 지면 잠깐 쉬고, 보스 앞이면 이길 만해질 때까지 사냥한다 */
+jWait=()=>jHero().length>0&&(G.time<(G.jw||0)||jBlk()),
+jWhy=dn=>dn?'버티지 못했어요':'피해가 모자랐어요';
+function jFail(r){const bs=r.bh>0;if(bs)jLrn(jHero(),gOf(r.f),1-r.bh,1,r.dn);G.jg=null;G.jf=1;G.jn=G.time+45;G.jw=G.time+(bs?90:r.top<=20?120:300);
+ return bs?`${jBN(gOf(r.f))}의 생명력이 ${Math.max(1,Math.round(r.bh*100))}% 남았어요. ${jWhy(r.dn)}. 이길 만해지면 다시 가요`:`여정 ${r.f-1}%에서 막혔어요. ${jWhy(r.dn)}`}
 /* 여정이 쉬는 동안의 한 줄과 막대 */
-const jTx=()=>{const g=G.jg;if(!g||!(G.jw>G.time))return'';if(g.near)return`${Math.max(1,Math.ceil((G.jw-G.time)/60))}분 안에 다시 도전`;return jPr()>=1?'곧 다시 도전':`재도전까지 힘 ${jPct()}%`},
-jBr=()=>G.jg&&!G.jg.near&&G.jw>G.time?`<i class="jpb"><u style="width:${jPct()}%"></u></i>`:'';
+const jTx=()=>{if(jBlk())return`${jGo()<.6?'아직 벅차요.':'조금만 더!'} 힘 ${jPct()}%`;const s=(G.jw||0)-G.time;return G.jf&&s>0?`${Math.max(1,Math.ceil(s/60))}분 안에 다시 도전`:''},
+jBr=()=>jBlk()?`<i class="jpb"><u style="width:${jPct()}%"></u></i>`:'';
 /* ===== 버전 86: 용사 장비 자동 재배정. 용사 넷이 낀 것과 가방을 모두 모아 넷이 가장 강해지게 다시 나눈다 =====
  건드리지 않는 것: 잠근 용사와 칸과 장비, 그 용사에게서 직접 뺀 장비, 켜진 공명. 세트는 효과까지 합쳐 견준다 */
 const RGK=1.02,rgOn=()=>(G.ha??1)&&!G.intro&&!BTL,rgH=()=>heroes().filter(m=>!m.lk),
@@ -4230,7 +4239,7 @@ function floorS(i){if(i==JH||i==TW)return tower();flush();const g=gv(i),p=g.part
 /* 탑 */
 let tP=null;
 function twEndS(){sheet('<h2>여정의 끝에 닿았어요</h2><p style="color:var(--ink)">용사들이 100%까지 모두 지나왔어요. 우리 길드의 이름이 남았어요.</p><button class="btn pri" id="te" style="width:100%">닫기</button>');$('te').onclick=closeS}
-const strQ=(ps,f)=>{const w=WK[bossOf(f)];return (ps.every(m=>m.he)?1.1:1)*auT(ps,()=>ps.reduce((a,m)=>a+calc(m).dps*(w.includes(m.c)?1.25:1),0))*45/(eHP(pf(f,TW))*(f==10?TB10*.8:70))},strong=(ps,f)=>{const q=strQ(ps,f);return q<.5?['아직 많이 벅차요','ng']:q<1?['아슬아슬해요','']:['해볼 만해요','ok']};
+const strQ=(ps,f)=>{const w=WK[bossOf(f)];return (ps.every(m=>m.he)?1.1:1)*auT(ps,()=>ps.reduce((a,m)=>a+calc(m).dps*(w.includes(m.c)?1.25:1),0))*45/(eHP(pf(f,TW))*(f==10?TB10*.8:70))},strong=(ps,f)=>{const q=jGd(ps,f);return q<.6?['아직 많이 벅차요','ng']:q<1?['아슬아슬해요','']:['해볼 만해요','ok']};
 const tacOf=()=>TAC[G.tac]?G.tac:'adds',frOf=ps=>ps.some(m=>m.id==G.jfr)?G.jfr:([...ps].sort((a,b)=>calc(b).ehp-calc(a).ehp)[0]?.id||0);
 const TACS={focus:'보스 피해 +30%, 받는 피해 +12%',hold:'받는 피해 -22%, 주는 피해 -12%',adds:'부하에게 주는 피해 +60%',wide:'바닥 공격을 잘 피해요'};
 /* 문의 조건을 채울 수 있는 곳. 세트는 가장 적게 남은 용사와 부위를 골라 준다 */
@@ -4393,8 +4402,8 @@ function moveS(){sheet(`<button class="bk">‹ 메뉴</button><h2>다른 기기�
 const SPS=[1,5,10,20],spd=()=>SPS.includes(G?.spd)?G.spd:1,spI=()=>{const b=$('spd');b.textContent='×'+spd();b.classList.toggle('on',spd()>1);b.setAttribute('aria-label',`게임 속도 ${spd()}배, 눌러서 바꾸기`)},setSp=s=>{G.spd=s;snd('tap');spI();save()};
 const menu=()=>setS();
 const vN=p=>p?p+'%':'끔',sndT=()=>`배경음 ${vN(mvL())}, 효과음 ${vN(fvL())}`;
-function setS(){const vs=(k,l)=>`<div class="vol"><input type="range" min="0" max="100" step="1" value="${l}" data-v="${k}" style="--p:${l}%" aria-label="${k=='m'?'배경음':'효과음'} 크기"><b>${vN(l)}</b></div>`,e=sheet(`<h2>메뉴</h2><h3>배경음</h3>${vs('m',mvL())}<h3>효과음</h3>${vs('f',fvL())}<h3>게임 속도</h3><div class="seg s4" id="sps">${SPS.map(s=>`<button data-s="${s}" class="${spd()==s?'on':''}">${s}배속</button>`).join('')}</div><p style="margin:6px 0 0">시험용이에요. 게임을 켜 둔 동안에만 빨라져요.</p><h3>장비</h3><button class="btn mid" id="hau" style="width:100%;margin-top:6px">용사 자동 장착: ${G.ha??1?'켜짐':'꺼짐'}<small>${G.ha??1?'용사 넷이 가장 강해지게 전설과 세트까지 알아서 나눠 껴요. 잠근 장비와 직접 뺀 장비는 그대로 둬요':'용사에게 더 좋은 장비는 가방에 모아 둬요'}</small></button><h3>진행</h3><p style="margin:0">진행은 이 기기에만 저장돼요.</p><button class="btn mid" id="mby" style="width:100%;margin-top:6px">오늘은 여기까지<small>꺼 두는 동안 쌓일 것과 다음에 열릴 것</small></button><button class="btn mid" id="mvv" style="width:100%;margin-top:8px">다른 기기로 옮기기<small>폰과 PC 사이에서 진행을 코드로 옮겨요</small></button><button class="btn mid" id="mhp" style="width:100%;margin-top:8px">도움말<small>처음 이야기와 튜토리얼 다시 보기</small></button><button class="btn mid" id="mcp" style="width:100%;margin-top:8px">쿠폰 입력<small>받은 쿠폰 코드를 적어요</small></button>${G.cpl>0?`<button class="btn mid" id="mcl" style="width:100%;margin-top:8px">전설 패시브 넣기<small>${G.cpl}번 쓸 수 있어요</small></button>`:''}${cpBk()?`<button class="btn mid" id="mcb" style="width:100%;margin-top:8px">남겨 둔 진행으로 돌아가기<small>${cpWh(cpBk())}</small></button>`:''}<button class="btn mid wd" id="rs" style="width:100%;margin-top:10px">처음부터 다시</button>`);
- $('mby').onclick=()=>byeS();e.querySelectorAll('[data-v]').forEach(b=>{b.oninput=()=>{const l=+b.value,w=!G.snd;setVol(b.dataset.v,l);b.style.setProperty('--p',l+'%');b.nextElementSibling.textContent=vN(l);if(G.snd){audio();AC?.resume?.()}vols();if(w||!l||b.dataset.v=='m'&&!mNow){sndI();music()}};b.onchange=()=>{sndI();music();save();if(b.dataset.v=='f')snd('coin')}});$('sps').querySelectorAll('button').forEach(b=>b.onclick=()=>{setSp(+b.dataset.s);keepY(setS)});$('mvv').onclick=()=>moveS();$('mcp').onclick=cpS;$('mhp').onclick=gdBook;if($('mcb'))$('mcb').onclick=cpBack;if($('mcl'))$('mcl').onclick=cpM;$('hau').onclick=()=>{G.ha=G.ha??1?0:1;snd('tap');save();keepY(setS)};let c=0;$('rs').onclick=()=>{if(!c++){$('rs').textContent='정말요? 한 번 더 누르면 모두 지워져요';return}newG()}}
+function setS(){const vs=(k,l)=>`<div class="vol"><input type="range" min="0" max="100" step="1" value="${l}" data-v="${k}" style="--p:${l}%" aria-label="${k=='m'?'배경음':'효과음'} 크기"><b>${vN(l)}</b><button class="mut${l?'':' on'}" data-m="${k}" aria-pressed="${!l}">${l?'음소거':'켜기'}</button></div>`,e=sheet(`<h2>메뉴</h2><h3>배경음</h3>${vs('m',mvL())}<h3>효과음</h3>${vs('f',fvL())}<h3>게임 속도</h3><div class="seg s4" id="sps">${SPS.map(s=>`<button data-s="${s}" class="${spd()==s?'on':''}">${s}배속</button>`).join('')}</div><p style="margin:6px 0 0">시험용이에요. 게임을 켜 둔 동안에만 빨라져요.</p><h3>싸움 화면</h3><button class="btn mid" id="hdn" style="width:100%;margin-top:6px">피해 숫자: ${G.nod?"꺼짐":"켜짐"}<small>${G.nod?"숫자 없이 스킬 이름과 이펙트만 보여요":"여정, 던전, 몰이 사냥에서 피해와 회복이 숫자로 떠요"}</small></button><h3>장비</h3><button class="btn mid" id="hau" style="width:100%;margin-top:6px">용사 자동 장착: ${G.ha??1?'켜짐':'꺼짐'}<small>${G.ha??1?'용사 넷이 가장 강해지게 전설과 세트까지 알아서 나눠 껴요. 잠근 장비와 직접 뺀 장비는 그대로 둬요':'용사에게 더 좋은 장비는 가방에 모아 둬요'}</small></button><h3>진행</h3><p style="margin:0">진행은 이 기기에만 저장돼요.</p><button class="btn mid" id="mby" style="width:100%;margin-top:6px">오늘은 여기까지<small>꺼 두는 동안 쌓일 것과 다음에 열릴 것</small></button><button class="btn mid" id="mvv" style="width:100%;margin-top:8px">다른 기기로 옮기기<small>폰과 PC 사이에서 진행을 코드로 옮겨요</small></button><button class="btn mid" id="mhp" style="width:100%;margin-top:8px">도움말<small>처음 이야기와 튜토리얼 다시 보기</small></button><button class="btn mid" id="mcp" style="width:100%;margin-top:8px">쿠폰 입력<small>받은 쿠폰 코드를 적어요</small></button>${G.cpl>0?`<button class="btn mid" id="mcl" style="width:100%;margin-top:8px">전설 패시브 넣기<small>${G.cpl}번 쓸 수 있어요</small></button>`:''}${cpBk()?`<button class="btn mid" id="mcb" style="width:100%;margin-top:8px">남겨 둔 진행으로 돌아가기<small>${cpWh(cpBk())}</small></button>`:''}<button class="btn mid wd" id="rs" style="width:100%;margin-top:10px">처음부터 다시</button>`);
+ $('mby').onclick=()=>byeS();e.querySelectorAll('[data-v]').forEach(b=>{b.oninput=()=>{const l=+b.value,w=!G.snd;setVol(b.dataset.v,l);b.style.setProperty('--p',l+'%');b.nextElementSibling.textContent=vN(l);{const z=b.parentNode.querySelector('.mut');z.classList.toggle('on',!l);z.textContent=l?'음소거':'켜기';z.setAttribute('aria-pressed',!l);if(l)G[b.dataset.v+'o']=l}if(G.snd){audio();AC?.resume?.()}vols();if(w||!l||b.dataset.v=='m'&&!mNow){sndI();music()}};b.onchange=()=>{sndI();music();save();if(b.dataset.v=='f')snd('coin')}});$('sps').querySelectorAll('button').forEach(b=>b.onclick=()=>{setSp(+b.dataset.s);keepY(setS)});$('mvv').onclick=()=>moveS();$('mcp').onclick=cpS;$('mhp').onclick=gdBook;if($('mcb'))$('mcb').onclick=cpBack;if($('mcl'))$('mcl').onclick=cpM;e.querySelectorAll('.mut').forEach(z=>z.onclick=()=>{const k=z.dataset.m,b=z.parentNode.querySelector('input'),l=+b.value;if(l)G[k+'o']=l;b.value=l?0:G[k+'o']||68;b.oninput();b.onchange()});$('hdn').onclick=()=>{G.nod=G.nod?0:1;if(G.nod)TX.length=0;snd('tap');save();keepY(setS)};$('hau').onclick=()=>{G.ha=G.ha??1?0:1;snd('tap');save();keepY(setS)};let c=0;$('rs').onclick=()=>{if(!c++){$('rs').textContent='정말요? 한 번 더 누르면 모두 지워져요';return}newG()}}
 function newG(f){{const s=[G.snd,mvL(),fvL()];start();if(f)f();earlyInit();gdInit();GD=null;G.saved0=G.saved;ulQ=[];upT=heT=0;G.snd=s[0];if(s[0])[,G.mp,G.fp]=s;W={};rebuild();goTown();first()}}
 /* ---- 모험가 만나기 ---- */
 function open1(o){closeS();snd(o.v?'knock':'tap');rev={t:0,st:0,p:[],...o};$('rev').style.display='flex';$('rev').scrollTop=0;$('rx').style.display=G.intro?'none':'';$('rx').onclick=()=>{if(o.v)o.v.sn=1;if(chain)chain.skip.add((o.v||o.o).id);$('rev').style.display='none';rev=null;panel();if(chain||revBack)after()};$('rev').onclick=e=>{if(!rev||e.target.closest('button'))return;if(rev.st==0)rev.v?meet2():openIt();else if(rev.st==1)while(rev.st==1)nextLine(1)}}
