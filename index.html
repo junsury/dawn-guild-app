@@ -3122,7 +3122,7 @@ function jRun(a,b,c){jRn=true;try{runAll(a,b,c)}finally{jRn=false}}
 const jHero=()=>heroes().filter(m=>!m.q);
 /* 게임을 켜면(jSaid=0) 졌던 곳이라도 기다리지 않고 바로 떠난다 */let jSaid=0;
 function jAuto(busy){let w=G.tw;if(inTowerRun())w.au=1;/* 한 곳에서 너무 오래 끌면 물러난다 */if(w.au&&inTowerRun()){const f=gv(TW).floor;if(w.ff!=f){w.ff=f;w.ft=G.time}else if(G.time-w.ft>150){endTower('fail');w=G.tw}}if(w.au&&w.res){const r=w.res,up=r.top-w.top0;w.res=null;w.au=0;const vw=scene=='gr'&&cur1==TW;let wy='';if(r.why=='fail'&&jHero().length)wy=jFail(r);else{G.jn=G.time+20;G.jf=0;G.jg=null}if(wy)note((up>0?`여정 ${r.top-1}%까지 나아갔어요. `:'')+wy,6);else if(up>0)note(`용사들이 여정 ${r.top-1}%까지 나아갔어요`,4);if(vw)jView(JH);panel();save();return}
- /* 다른 창을 보고 있어도 떠난다. 던전을 크게 보는 중이면 그 화면은 그대로 둔다 */const say=!jSaid;if(say)G.jn=G.jw=0;if(w.res||!started||G.intro||BW||BTL||inTowerRun()||G.time<(G.jn||0))return;const t=gv(TW).top,H=jHero();if(t>100||!H.length)return;/* 진 곳은 그 앞에서 사냥하다가, 강해지거나 몇 분이 지나면 다시 간다. 보스에게는 이길 만할 때만 간다 */if(jWait()&&!(G.jm&&jGo()>=.6)){if(say&&jBlk()){jSaid=1;note(`${jBN(t)}에게는 아직 벅차요. 사냥하며 강해지면 저절로 도전해요`,6)}if(jBlk())G.jh=1;return}const rdy1=G.jh&&jBS(t);G.jh=G.jm=0;
+ /* 다른 창을 보고 있어도 떠난다. 던전을 크게 보는 중이면 그 화면은 그대로 둔다 */const say=!jSaid;if(say)G.jn=G.jw=0;if(w.res||!started||G.intro||BW||BTL||inTowerRun()||G.time<(G.jn||0))return;const t=gv(TW).top,H=jHero();if(t>100||!H.length)return;/* 진 곳은 그 앞에서 사냥하다가, 강해지거나 몇 분이 지나면 다시 간다. 보스에게는 이길 만할 때만 간다 */if(jWait()&&!G.jm){if(say&&jBlk()){jSaid=1;note(`${jBN(t)}에게는 아직 벅차요. 사냥하며 강해지면 저절로 도전해요`,6)}if(jBlk())G.jh=1;return}const rdy1=G.jh&&!G.jm&&jBS(t)&&G.je&&G.je.lost&&G.je.f==t;G.jh=G.jm=0;
  const o=cur1;startTower(H.map(m=>m.id),t,0,tacOf(),frOf(H));G.tw.au=1;if(scene=='gr'){if(o==JH||o==TW)jView(TW);else useG(o)}jSaid=1;if(say&&t>1||G.jf||rdy1)note(t%10==0?rdy1?`이제 해볼 만해요! ${jBN(t)}에게 도전해요!`:`용사들이 ${jBN(t)}에게 도전해요!`:'용사들이 다시 길을 떠났어요!',5)}
 /* 용사를 고치려 하면 저절로 떠난 길은 잠깐 멈춘다 */
 const jHold=()=>{if(!inTowerRun()||!G.tw.au)return false;endTower('left');jAuto(true);G.jn=G.time+60;return true};
@@ -3641,11 +3641,11 @@ let pkLs='';const pkLeg=o=>{if(!o.some(k=>SK[k].r==2))return;const s=o.join();if
 const jRest=()=>scene=='gr'&&(cur1==JH||cur1==TW)&&!inTowerRun()&&gv(TW).top<=100&&jHero().length>0,
 jFrM=()=>find(frOf(heroes())),
 jTacB=()=>`작전과 앞장<small>${TAC[tacOf()].n}, ${jFrM()?.n||''}</small>`,
-jRestB=()=>{const s=(G.jn||0)-G.time,w=jTx();if(jGo()<.6)return`아직 벅차요<small>도전까지 힘 ${jPct()}%. 사냥하며 강해지는 중</small>${jBr()}`;return`지금 도전<small>${w?w:s>0?`${dur(s)} 뒤 저절로 떠나요`:'곧 저절로 떠나요'}</small>${jBr()}`},
+jRestB=()=>{const s=(G.jn||0)-G.time,w=jTx();if(jBlk())return`지금 도전<small>아직 벅차요. 힘 ${jPct()}%</small>${jBr()}`;return`지금 도전<small>${w?w:s>0?`${dur(s)} 뒤 저절로 떠나요`:'곧 저절로 떠나요'}</small>${jBr()}`},
 /* 기다림 없이 다음 순간에 다시 떠난다 */
 jSoon=()=>{G.jn=G.jw=G.jf=0;G.jg=null};
-function jNow(){if(!jHero().length)return note('용사들이 의뢰에서 돌아오면 떠나요');if(jGo()<.6)return note(`${jBN(gv(TW).top)}에게는 아직 벅차요. 힘이 ${jPct()}%예요. 레벨과 장비를 올리면 저절로 도전해요`,5);G.jm=1;jSoon();jAuto(false);if(inTowerRun()){snd('roar');goGr(TW);save()}}
-tower=function(){if(gv(TW).top>100&&!inTowerRun())return twEndS();if(!heroes().length)return hePick();if(inTowerRun())return goGr(TW);mem(JH).length?goGr(JH):jNow()};
+function jNow(){if(!jHero().length)return note('용사들이 의뢰에서 돌아오면 떠나요');G.jm=1;jSoon();jAuto(false);if(inTowerRun()){snd('roar');goGr(TW);save()}}
+tower=function(){if(gv(TW).top>100&&!inTowerRun())return twEndS();if(!heroes().length)return hePick();if(inTowerRun())return goGr(TW);mem(JH).length&&!(scene=='gr'&&cur1==JH)?goGr(JH):jNow()};
 /* 크게 보는 중에 여정이 떠나거나 끝나면, 창을 닫지 않고 보이는 곳만 바꾼다 */
 function jView(i){if(scene!='gr')return;if(i==JH&&!mem(JH).length)return goTown();land0();useG(i);land0();layout();panel()}
 /* 고르는 즉시 적용되고 계속 유지된다 */
@@ -3683,17 +3683,19 @@ on.dwb=n=>note(`보스를 처음 이겨 새벽 가루 ${n.toLocaleString()}개�
 const JH12=43200,jBS=t=>t<=100&&t%10==0,jEh=H=>H.reduce((a,m)=>a+calc(m).ehp,0),
 jIds=H=>H.map(m=>m.id).sort((a,b)=>a-b).join(),
 jBld=H=>H.map(m=>[m.id,m.pr||0,m.br||0,...Object.keys(m.sk).sort(),...(m.fu||[]),...SLOTS.map(s=>m.eq[s]).filter(Boolean).map(i=>i.leg||i.set||'')].join('.')).sort().join('|'),
+jSkl=H=>H.map(m=>[m.id,m.pr||0,m.br||0,...Object.keys(m.sk).sort(),...(m.fu||[])].join('.')).sort().join('|'),
 jHs=x=>{let h=5381;for(let i=0;i<x.length;i++)h=Math.imul(h,33)^x.charCodeAt(i);return h>>>0};
 /* s: 60초 안에 깎는 보스 생명력의 몫(1이면 딱 잡는다), q·b: 그때의 피해와 버티는 힘 */
-function jLrn(H,f,s,lost,dn){if(!H.length)return;G.je={i:jIds(H),k:jHs(jBld(H)),f,s:clamp(s,.02,8),q:strQ(H,f),b:jEh(H),lost:lost?1:0,dn:dn?1:0,t:G.time};jGc=null}
+function jLrn(H,f,s,lost,dn){if(!H.length)return;G.je={i:jIds(H),k:jHs(jBld(H)),z:jHs(jSkl(H)),f,s:clamp(s,.02,8),q:strQ(H,f),b:jEh(H),lost:lost?1:0,dn:dn?1:0,t:G.time};jGc=null}
 /* 저절로 이어진 여정에서 보스를 잡은 순간 */
 function jWin(f){const H=party().filter(m=>m.he);if(cur1==TW&&!G.tw.ex&&jBS(f))jLrn(H,f,BT/Math.max(4,BT-Math.max(0,bossT)),0,0)}
-/* 이길 만한 정도. 1 이상이면 도전한다. 0.6 아래는 아직 많이 벅차다 */
-function jGd(H,t){const q=strQ(H,t),e=G.je;if(!e||!e.q||e.i!=jIds(H))return q/.5;let v=e.s*q/e.q;if(e.dn&&e.f==t)v*=jEh(H)/e.b;
- /* 스킬이나 전설 장비가 바뀌었으면 어림이 틀릴 수 있으니 조금 일찍 가 본다 */return v/((e.lost&&e.f==t?1:1.05)*(e.k!=jHs(jBld(H))?.92:1))}
+/* 이길 만한 정도. 1 이상이면 도전한다. 어림값 strQ는 전설 스킬이 많은 파티를 크게 낮춰 보므로,
+   지금 이 넷이 이 보스에게 진짜로 진 적이 있을 때만 막는다. 싸워 보지 않은 보스에게는 먼저 한 번 간다 */
+function jGd(H,t){const q=strQ(H,t),e=G.je;if(!e||!e.q||!e.lost||e.f!=t||e.i!=jIds(H))return Math.max(1,q/.5);let v=e.s*q/e.q;if(e.dn)v*=jEh(H)/e.b;
+ /* 스킬이나 전설 장비가 바뀌면 어림이 어긋나니 조금 일찍 가 본다 */return v/(e.z&&e.z!=jHs(jSkl(H))?.75:e.k!=jHs(jBld(H))?.92:1)}
 let jGc=null;/* 1초에 한 번만 다시 잰다 */
 const jGo=()=>{const t=gv(TW).top,H=jHero();if(!H.length||!jBS(t))return 9;if(jGc&&jGc.t==t&&jGc.n==H.length&&Math.abs(G.time-jGc.a)<1&&jGc.u==upT)return jGc.v;const v=jGd(H,t);jGc={t,n:H.length,a:G.time,u:upT,v};return v},
-jBlk=()=>jGo()<1&&!(G.je&&G.je.f==gv(TW).top&&G.time-G.je.t>JH12),
+jBlk=()=>jGo()<1&&!(G.je&&G.je.f==gv(TW).top&&G.time-G.je.t>(jGo()<.7?JH12:JH12/6)),
 jPct=()=>clamp(Math.floor(jGo()*100),1,99),
 /* 지면 잠깐 쉬고, 보스 앞이면 이길 만해질 때까지 사냥한다 */
 jWait=()=>jHero().length>0&&(G.time<(G.jw||0)||jBlk()),
