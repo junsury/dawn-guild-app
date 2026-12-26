@@ -414,6 +414,9 @@ var{font-style:normal;font-weight:700;color:#ffe08a}.stx{color:#f2e8f8;font-size
 .stp canvas{width:56px!important;height:56px!important}.ask:has(.stp)>div{padding:12px 16px}@media(max-height:700px){.stp canvas{width:44px!important;height:44px!important}}
 /* 합체, 전직 바꾸기 (버전 94) */
 .fuh1{margin:6px 0;padding:6px 10px 10px;border-radius:14px;background:#0002}.fuh1 .fsb{width:100%;min-height:44px}.pk.fsk{width:100%;margin:8px 0;align-items:flex-start}.pk.fsk canvas{width:52px!important;height:52px!important}.pk.fsk>div>b{font-size:19px}.pk.fsk .up,.pk.fsk .dn,.pk.fsk .eq,.jcp b{font:700 14.5px/1.4 inherit;font-size:14.5px!important;font-family:inherit!important;display:inline}.pk.fsk.on{box-shadow:inset 0 0 0 3px var(--r2)}.pk.fsk .eq{color:#d8cce6}.pk.fsk:disabled{opacity:1}#jc1 .stb{flex-direction:column;font-size:14.5px;line-height:1.5}
+/* 던전 단계 (버전 95) */
+.sgr{display:grid;grid-template-columns:48px 1fr 48px 1.1fr;gap:8px;align-items:center}.sgr>div{text-align:center}.sgr>div b{display:block;font:22px/1.2 var(--h);color:var(--r2)}.sgr>div small{font-size:13.5px;color:#d8cce6}.sgr .btn{min-height:48px;padding:4px}
+.sgr{margin-bottom:10px}.sgr .btn{align-self:center;margin:0}.sgr+.kp{grid-template-columns:repeat(3,1fr)!important;display:grid;gap:6px}.sgr+.kp>div{padding:8px 6px;text-align:center;font-size:13.5px}
 </style></head><body><div id="app" data-s="town">
 <div id="stage"><div id="tw"><div id="ti"><canvas id="cv"></canvas><div id="blds" class="twO"></div></div></div><div id="jw" class="twO" role="button" aria-label="용사들의 여정 크게 보기"><canvas id="jc"></canvas><div id="jt">용사들의 여정</div><div id="jbs"><b></b><div class="bar"><i></i></div></div><div id="jb"><div class="t"><span id="jn"></span><small id="js"></small><span id="jp"></span></div><div class="l"><i></i></div><canvas id="jd" width="132" height="117"></canvas></div></div>
 <div class="hud"><div id="mon" class="twO"></div><div id="fl" class="grO"></div><div class="bars grO"><div class="bar" id="kb"><i></i></div><small id="ks"></small></div>
@@ -1184,7 +1187,7 @@ const mem=i=>i==cur1?G.party:G.gr[i].party,maxO=()=>{let n=2;for(const i of HOME
 /* 훈련 층의 적은 파티의 레벨에 맞춰 나온다 */
 const tlv=i=>{const p=mem(i).map(find).filter(Boolean);return p.length?clamp(p.reduce((a,m)=>a+m.lv,0)/p.length*.8,1,DF[maxO()]):1};
 const TP=TPV,tpf=f=>{for(let i=1;i<TP.length;i++)if(f<=TP[i][0]){const[a,b]=TP[i-1],[c,d]=TP[i];return b+(f-a)/(c-a)*(d-b)}return TPV[TPV.length-1][1]};
-const pf=(f=G.floor,i=cur1)=>BTL?BTL.f:i==TW?tpf(f):isD(i)?DF[mq(i)]:tlv(i),rgn=(f=G.floor,i=cur1)=>BTL?BTL.rg0||0:i==JH?rgn(clamp(twTop()-1,1,100),TW):i==TW?f>90?5:((f-1)/10|0)%6:i==XH?0:isD(i)?dR(i)-1:reg(pf(f,i)|0||1),fk=()=>cur1==TW?18:isD(cur1)?90:1e9;
+const pf=(f=G.floor,i=cur1)=>BTL?BTL.f:i==TW?tpf(f):isD(i)?sgL(i):tlv(i),rgn=(f=G.floor,i=cur1)=>BTL?BTL.rg0||0:i==JH?rgn(clamp(twTop()-1,1,100),TW):i==TW?f>90?5:((f-1)/10|0)%6:i==XH?0:isD(i)?dR(i)-1:reg(pf(f,i)|0||1),fk=()=>cur1==TW?18:isD(cur1)?90:1e9;
 const RM=[['ghoul','bat','archer'],['toad','wisp','shroom'],['knight','nun','garg'],['mole','slime','imp'],['wolf','yeti','ice'],['cult','shade','guard']],BOSS=['graul','sevella','isorn','krog','irma','morvan'];
 /* 지역마다 역할이 있는 적 둘. 속도와 걸음새는 저마다 다르다 */
 const RX=[['cinder','hound'],['snail','blob'],['priest','bulwark'],['keg','ram'],['shard','shaman'],['choir','rift']],ROLE={cinder:'bomb',keg:'bomb',snail:'wall',bulwark:'wall',priest:'heal',choir:'heal',shaman:'sum',rift:'sum',hound:'dash',ram:'dash',blob:'split',shard:'split'};
@@ -1420,11 +1423,11 @@ const MAT={c1:'탄 뼛조각',r1:'꺼지지 않는 불씨',c2:'늪 이끼',r2:'�
 /* 극악 재료: 층의 주인이 아주 드물게 준다. 잡을 때마다 조각도 모여서(깊은 층일수록 많이) 언젠가는 꼭 하나를 만든다 */
 const XFN=1500,XPR=5000,xF=d=>(G.xf=G.xf||{})[d]||0;
 function xGet(d,how){const k='x'+d;G.mat[k]=(G.mat[k]||0)+1;(G.xq=G.xq||[]).push(k);jlog('xm',`${josa(MAT[k],'을','를')} 얻었어요`);emit('xm',k,how)}
-function xLord(n){const d=dR(cur1),w=n*dgM('sun')*(cur1==EN?3:(mq(cur1)-3)%3+1)*(1+.2*tlS('store'));G.xf=G.xf||{};G.xf[d]=+(xF(d)+w).toFixed(2);const q=w/XPR,c=(q|0)+(R()<q%1?1:0);for(let i=0;i<c;i++)xGet(d)}
+function xLord(n){const d=dR(cur1),w=n*dgM('sun')*(cur1==EN?3:sgD(cur1)+1)*(1+.2*tlS('store'));G.xf=G.xf||{};G.xf[d]=+(xF(d)+w).toFixed(2);const q=w/XPR,c=(q|0)+(R()<q%1?1:0);for(let i=0;i<c;i++)xGet(d)}
 function xMake(d){if(xF(d)<XFN)return false;G.xf[d]=+(G.xf[d]-XFN).toFixed(2);G.mat['x'+d]=(G.mat['x'+d]||0)+1;return true}
 const MCAP=[50,90,150,250,400,650,1000,1500,2300,3500,5000],mcap=()=>MCAP[G.b.mat],TRG=5,TRU=.2,heAvg=()=>{const h=heroes();return h.length?h.reduce((a,m)=>a+m.lv,0)/h.length:0},lateM=m=>m.lv<heAvg()-TRG,trB=m=>(G.b.train||tlAt('train'))&&lateM(m)?1+TRU*G.b.train+.1*tlE('train'):1;
 function addMat(k,n){const h=G.mat[k]||0,q=k=='sun'?n:Math.min(n,Math.max(0,mcap()-h));G.mat[k]=h+q;if(n>q)G.gold+=Math.round((n-q)*(k[0]=='r'?12:3)*cur(ilv(G.mx),1.15,1.1))}
-const matQ=()=>(dR(cur1)==1&&rgS(1)?.sec.mill?1.4:1)*(1+.05*tlE('store'))*(1.3+.4*((mq(cur1)-3)%3))*pS('mat');
+const matQ=()=>(dR(cur1)==1&&rgS(1)?.sec.mill?1.4:1)*(1+.05*tlE('store'))*(1.3+.4*sgD(cur1))*pS('mat');
 function mats(m){if(cur1==TW||cur1==JH)return m.add?0:dwK(m);if(!isD(cur1)||m.add)return;const q=matQ(),d=dR(cur1);if(m.boss){addMat('c'+d,G.top?3:12);if(!G.top||R()<.35)addMat('r'+d,G.top?1:3)}else{const w=enK(),a=rint((m.elite?.5:.05)*q*w),b=m.elite?rint(.14*q*w):0;if(a)addMat('c'+d,a);if(b)addMat('r'+d,b);if(m.elite&&R()<1/25000)G.el.gold=(G.el.gold||0)+1}}
 const rint=x=>(x|0)+(R()<x%1?1:0);
 function matsN(n){if(!isD(cur1)||cur1==JH)return;n*=enK();const q=matQ(),d=dR(cur1);addMat('c'+d,rint(n*(.062*q+.03)));addMat('r'+d,rint(n/40*(.14*q+.14)));if(R()<n/40/25000)G.el.gold=(G.el.gold||0)+1}
@@ -1572,20 +1575,20 @@ jFix();
 /* 용사는 늘 여정에, 마을 모험가는 늘 던전에. 사냥하는 세기는 버틸 수 있는 가장 깊은 던전 층과 같게 맞춘다 */
 function jTp(s){const d=G.jd||1,a=cur1==JH?G:G.gr[JH],b=cur1==d?G:G.gr[d];if(d<3)a.top=0;else if(s)a.top=b.top;else a.top=b.top=Math.max(a.top,b.top)}
 function jFix(){for(const m of G.ms){const w=where(m);if(m.he?w!=JH&&!m.q:w==JH)assign(m,m.he?JH:-1);if(m.he)m.fx=0}
- const t=mem(JH).map(find).filter(Boolean),d=G.jd||1;if(!t.length)return;jTp();const n=HOME.filter(j=>isA(j)&&isOpen(j)&&safe(t,j)>=1&&away1(t,DF[j])>5).pop()||1;if(n>d||n<d&&(!isOpen(d)||d>2&&safe(t,d)<.6)){G.jd=n;jTp(1);if(cur1==JH)G.k=0;else G.gr[JH].k=0}}
+ const t=mem(JH).map(find).filter(Boolean),d=G.jd||1;if(!t.length)return;jTp();const n=HOME.filter(j=>isA(j)&&isOpen(j)&&safeL(t,DF[j])>=1&&away1(t,DF[j])>5).pop()||1;if(n>d||n<d&&(!isOpen(d)||d>2&&safeL(t,DF[d])<.6)){G.jd=n;jTp(1);if(cur1==JH)G.k=0;else G.gr[JH].k=0}}
 function advance(){let n=0;const F=HOME.filter(i=>i!=EN&&mem(i).length&&!gone(i)&&!mem(i).some(x=>find(x)?.fx||find(x)?.lk||inTw(x))).map(i=>{const t=mem(i).map(find).filter(Boolean);return{i,t,w:safe(t,i),h:t.some(m=>m.he)}}).sort((a,b)=>b.h-a.h||b.i-a.i);for(const{i,t,w}of F){const j=HOME.filter(j=>(j>i||isD(i)&&w<.6)&&safeF(t,j)).pop();if(j&&j!=i){for(const m of t)assign(m,-1);for(const m of t)assign(m,j);n++}}
  /* 길드장이 없는 작은 무리는 자리가 빈 길드장 파티로 옮긴다 */for(const i of HOME){const p=mem(i).map(find).filter(Boolean);if(i==EN||gone(i)||!p.length||p.some(m=>m.ld||m.he||m.fx||m.lk))continue;for(const m of p){const j=HOME.find(j=>j!=i&&j!=EN&&!gone(j)&&mem(j).length<PM&&mem(j).some(x=>find(x)?.ld)&&safe([...mem(j).map(find),m],j)>=.8);if(j){assign(m,j);n++}}}return n}
 const supAt=d=>HOME.find(i=>dR(i)==d&&mem(i).length),supPlan=d=>{const fs=HOME.filter(i=>i!=EN&&dR(i)==d&&isOpen(i)&&!rgIn(d)).reverse(),ok=m=>m&&!m.he&&!m.q&&!m.lk&&!m.fx&&!inTw(m.id),gs=[{i:-1,t:G.ms.filter(m=>ok(m)&&idle(m)&&!m.rs).sort((a,b)=>val(calc(b))-val(calc(a))).slice(0,PM)},...HOME.filter(i=>i!=EN&&dR(i)!=d&&!gone(i)&&mem(i).length&&mem(i).every(x=>ok(find(x)))).map(i=>({i,t:mem(i).map(find)}))].filter(g=>g.t.length);
- for(const f of fs)for(const g of gs)if(safe(g.t,f)>=1&&away1(g.t,DF[f])>5)return{f,from:g.i,t:g.t};return null},
+ for(const f of fs)for(const g of gs)if(bestS(g.t,d)>2)return{f,from:g.i,t:g.t};return null},
  supEnd=()=>{const s=G.sup;G.sup=null;if(!s)return;const l=s.ids.map(find).filter(m=>m&&where(m)==s.f&&!inTw(m.id)),bk=s.from>0&&isOpen(s.from)&&!mem(s.from).length;for(const m of l){m.fx=0;assign(m,-1);if(bk)assign(m,s.from)}},
  supGo=(k,need,p)=>{supEnd();if(p.t.some(m=>m.q||inTw(m.id))||mem(p.f).length)return false;for(const m of p.t)assign(m,-1);for(const m of p.t){assign(m,p.f);m.fx=1;m.rs=0}G.sup={k,need,f:p.f,from:p.from,ids:p.t.map(m=>m.id)};return true},
  supChk=()=>{const s=G.sup;if(!s)return;const l=s.ids.map(find).filter(m=>m&&where(m)==s.f);if(!l.length){G.sup=null;return}if((G.mat[s.k]||0)<Math.min(s.need,mcap())||gone(s.f))return;supEnd();emit('sup',s)};
-const esAt=k=>HOME.filter(i=>i!=EN&&esFl(i).includes(k)),esPer=k=>[1e5,12e3*40,4e3*110][esT(k)]/(esT(k)>1?DGM.sun:DGM.ess),esHr=(k,t,f)=>esPer(k)/(60*away1(t,DF[f])*clamp(safe(t,f),.15,1)*.5),
+const esAt=k=>HOME.filter(i=>i!=EN&&esFl(i).includes(k)),esPer=k=>[1e5,12e3*40,4e3*110][esT(k)]/(esT(k)>1?DGM.sun:DGM.ess),esHr=(k,t,f)=>esPer(k)/(60*away1(t,DF[sgB(bestS(t,dF(f)),dF(f))])*clamp(safeL(t,DF[bestS(t,dF(f))]),.15,1)*.5),
  sueFree=m=>m&&!m.q&&!m.lk&&!inTw(m.id),
  suePlan=(k,he)=>{const fs=esAt(k).filter(i=>isOpen(i)&&!gone(i)),L=[];
   if(he)return null;if(he){const t=heroes().filter(sueFree),w=t.length?where(t[0]):-1;if(!t.length||t.length<heroes().length||fs.includes(w))return null;for(const f of fs){const o=mem(f).map(find);if(o.length&&!o.every(sueFree)||safe(t,f)<.6)continue;L.push({f,from:w,t,h:esHr(k,t,f),o:o.length})}return L.sort((a,b)=>!!a.o-!!b.o||a.h-b.h)[0]||null}
   const ok=m=>sueFree(m)&&!m.he&&!m.fx,gs=[{i:-1,t:G.ms.filter(m=>ok(m)&&idle(m)&&!m.rs).sort((a,b)=>val(calc(b))-val(calc(a))).slice(0,PM)},...HOME.filter(i=>i!=EN&&!fs.includes(i)&&!gone(i)&&mem(i).length&&mem(i).every(x=>ok(find(x)))).map(i=>({i,t:mem(i).map(find)}))].filter(g=>g.t.length);
-  {const f=fs.find(i=>mem(i).length),t=f?mem(f).map(find):[];if(t.length&&t.every(sueFree))return{f,from:f,t,h:esHr(k,t,f),here:1}}for(const f of fs)if(!mem(f).length&&!rgIn(dF(f)))for(const g of gs)if(safe(g.t,f)>=1)L.push({f,from:g.i,t:g.t,h:esHr(k,g.t,f)});return L.sort((a,b)=>a.h-b.h)[0]||null},
+  {const f=fs.find(i=>mem(i).length),t=f?mem(f).map(find):[];if(t.length&&t.every(sueFree))return{f,from:f,t,h:esHr(k,t,f),here:1}}for(const f of fs)if(!mem(f).length&&!rgIn(dF(f)))for(const g of gs)if(bestS(g.t,dF(f))>2)L.push({f,from:g.i,t:g.t,h:esHr(k,g.t,f)});return L.sort((a,b)=>a.h-b.h)[0]||null},
  sueEnd=()=>{const s=G.sue;G.sue=null;if(!s)return;const put=(m,i)=>{assign(m,i);if(s.fx.includes(m.id))m.fx=1},l=s.ids.map(find).filter(m=>m&&where(m)==s.f&&sueFree(m)),o=s.sw.map(find).filter(m=>m&&(where(m)==s.from||where(m)<0)&&sueFree(m));for(const m of[...l,...o]){m.fx=0;assign(m,-1)}for(const m of o)put(m,mem(s.f).length<PM?s.f:-1);if(s.from>0&&isOpen(s.from)&&mem(s.from).length+l.length<=PM)for(const m of l)put(m,s.from)},
  sueGo=(k,p)=>{sueEnd();const o=mem(p.f).map(find);if(!p.t.every(sueFree)||!o.every(sueFree))return false;const fx=[...p.t,...o].filter(m=>m.fx).map(m=>m.id),from=where(p.t[0]);for(const m of[...p.t,...o])assign(m,-1);for(const m of p.t){assign(m,p.f);m.fx=1;m.rs=0}const sw=o.length&&from>0&&from!=EN&&mem(from).length+o.length<=PM&&safe(o,from)>=.8;if(sw)for(const m of o)assign(m,from);G.sue={k,f:p.f,from,ids:p.t.map(m=>m.id),fx,sw:o.map(m=>m.id)};return true},
  sueChk=()=>{const s=G.sue;if(!s)return;if(!s.ids.some(x=>{const m=find(x);return m&&where(m)==s.f})){G.sue=null;return}if(!G.esx?.[s.k]||gone(s.f))return;sueEnd();emit('sue',s)};
@@ -1711,7 +1714,7 @@ const GOL={gold:{n:'골드 파티',s:'골드',c:'#ffd23e',d:'골드 +40%, 재료
  setGol=(m,k)=>{if(!m.ld||!GOL[k])return false;m.pg=k;const w=where(m);if(w>0)for(const x of dMs(w))if(x.ld)x.pg=k;chUp();return true},
  golM=k=>GOL[golK(party())].m[k]||1,golF={gold:'gold',mat:'mat',xp:'xp',loot:'luck'},golW=(L,m)=>L.pg&&PAS[m.ps?.k]?.a?.[golF[L.pg]]?1.5:1;
 /* 층마다 있던 파티를 지역마다 하나로 모은 만큼 한 파티가 더 번다 */
-const DGM={gold:1.4,mat:1.7,xp:1.3,ess:1.7,sun:1.5},dgM=k=>isA(cur1)||cur1==XH&&isD(cur1)?DGM[k]||1:1,pS=k=>golM(k)*godB(k)*dgM(k)*(1+alive().reduce((a,u)=>a+(u.s[k]||0),0)/100);
+const DGM={gold:1.4,mat:1.7,xp:1.3,ess:1.7,sun:1.5},dgM=k=>isA(cur1)||cur1==XH&&isD(cur1)?(DGM[k]||1)*(!isA(cur1)?1:k=='mat'||k=='ess'||k=='sun'?sgK(cur1):sgF(k)):1,pS=k=>golM(k)*godB(k)*dgM(k)*(1+alive().reduce((a,u)=>a+(u.s[k]||0),0)/100);
 const luck=()=>1+(party().some(m=>m.he)?cheer().luck/100:0)+(GOL[golK(party())].l||0)+alive().reduce((a,u)=>a+u.s.luck,0)/100*.6+G.bf*.01+(godV('luck')+cxV('luck'))/100;
 /* 드롭 배율(출시용). leg = 전설, item = 장비 전체, prim = 전설이 태고일 확률, sure = 태고 없이 전설이 이만큼 쌓이면 다음은 태고(0이면 없음) */
 const TEST={leg:.1,item:.55,prim:.04,sure:0},legR=()=>G.legs&&(R()<TEST.prim*(rrF('a')?1.5:1)||TEST.sure&&!G.prim&&G.legs>=TEST.sure)?4:3;
@@ -1922,7 +1925,7 @@ function sendQ(q,ps){if(!G.qs.includes(q)||q.ps||!qCan(q,ps))return false;q.rt=q
 /* 어울리는 모험가 고르기: 쉬는 모험가를 먼저, 그다음 성공률 */
 function bestQ(q,pool){const l=(pool||G.ms.filter(qFree)).sort((a,b)=>(where(a)>=0)-(where(b)>=0)||a.lv-b.lv),ps=[],sc=p=>qRate(q,p)-Math.max(0,p.reduce((a,m)=>a+m.lv,0)/p.length-q.L)*1.3-p.reduce((a,m)=>a+(where(m)>=0?4:0)+(m.lk?6:0),0)-(q.c&&!p.some(m=>m.c==q.c)?60:0)-p.reduce((a,m)=>a+(m.he?200:m.ld?8:0),0);while(ps.length<q.n){const m=l.filter(m=>!ps.includes(m)).map(m=>[sc([...ps,m]),m]).sort((a,b)=>b[0]-a[0])[0];if(!m)break;ps.push(m[1])}return ps}
 function sendIdle(){let n=0;const qs=G.qs.filter(q=>!q.ps&&!q.sp).sort((a,b)=>b.h-a.h);for(const q of qs){const l=G.ms.filter(m=>idle(m)&&qFree(m)&&!m.lk);if(!l.length)break;const p=bestQ(q,l);if(qCan(q,p)&&qRate(q,p)>=60&&sendQ(q,p))n++}return n}
-function endQ(q){q.done=1;q.t=0;if(q.u*100>=q.rt&&tRes()){q.u=q.rt/200;q.sv=1}for(const id of q.ps){const m=find(id);if(!m)continue;const h=m.qh;m.q=0;const l0=m.lv;addXp(m,q.h*450*eXP(h>2&&h!=JH&&h!=XH?DF[h]:Math.max(1,m.lv*.8))*(q.u*100<q.rt?1.2:.8));(q.up=q.up||[]).push([id,l0,m.lv]);qBack(m,h)}}
+function endQ(q){q.done=1;q.t=0;if(q.u*100>=q.rt&&tRes()){q.u=q.rt/200;q.sv=1}for(const id of q.ps){const m=find(id);if(!m)continue;const h=m.qh;m.q=0;const l0=m.lv;addXp(m,q.h*450*eXP(h>2&&h!=JH&&h!=XH?sgL(h):Math.max(1,m.lv*.8))*(q.u*100<q.rt?1.2:.8));(q.up=q.up||[]).push([id,l0,m.lv]);qBack(m,h)}}
 /* 선입선출: 새 의뢰가 올 때 자리가 없으면 잠그지 않은 가장 오래된 의뢰가 밀려난다 */
 function questTick(dt){if(!qOn())return 0;let n=0;for(const q of G.qs)if(q.ps&&!q.done&&(q.t-=dt)<=0){endQ(q);n++}const op=()=>G.qs.filter(q=>!q.ps&&!q.sp).length,mx=QMX(G.b.tavern),iv=QIN[G.b.tavern]*60,nq=()=>{let q;const o=qOut(),sw=!!o;for(let i=0;i<12;i++){q=mkQ(sw);if(!G.qs.some(x=>!x.ps&&x.nm==q.nm))break}if(o)G.qs=G.qs.filter(x=>x!=o);G.qs.push(q)};if(!G.qn)while(op()<mx)nq();G.qt-=dt;let z=0;while(G.qt<=0&&z++<30){G.qt+=iv;nq();for(const t in QSP)if(regO(1)&&!G.qs.some(q=>q.sp==t&&!q.ps)&&R()<iv/qDay/QSP[t]*(t=='p'&&fameN()>4?1.5:1))G.qs.push(mkSp(t))}if(G.qt<=0)G.qt=iv;return n}
 const fameChk=()=>{const n=fameN();if((G.fmN||0)<n){G.fmN=n;emit('fame',n)}const k=Math.floor(((G.qd||0)-FAME[4])/FMS);if(k>(G.fmS||0)){const a=(k-(G.fmS||0))*FSUN;G.fmS=k;G.mat.sun=(G.mat.sun||0)+a;emit('fame',0,a)}for(const q of G.qs)if(q.sp&&!q.sn&&!q.ps){q.sn=1;emit('qsp',q)}};
@@ -1939,7 +1942,7 @@ const LAG=ALL.map(()=>0);let tk=0;
 let QE=0,CE=0;
 let tdT=0;function runAll(dt,view=-1,vdt=dt){T+=dt;G.time+=dt;if((tdT-=dt)<0){tdT=5;if(!on.busy||!on.busy())tend()}if(guestTick(dt))emit('guest');exTick(dt);if(QE&&on.quest)on.quest(QE);if(CE&&on.made)on.made(CE);tk++;deep=Math.max(HOME.filter(i=>mem(i).length).pop()||0,mem(XH).length?mq(XH):0,mem(JH).length?mq(JH):0);for(const i of ALL){if(!busyG(i))continue;if(i==view){step(vdt);continue}LAG[i]+=dt;if((tk+i)%4&&LAG[i]<.09)continue;const d=Math.min(.1,LAG[i]);LAG[i]=0;if(i==cur1){const h=HEAD;HEAD=true;step(d);HEAD=h}else withG(i,()=>step(d))}}
 /* 꺼 둔 동안: 층마다 12시간까지. 버티기 힘든 층에서는 그만큼 덜 얻는다 */
-const safe=(ps,i)=>{const p=pf(1,i);return ps.length?auT(ps,()=>ps.reduce((a,m)=>a+calc(m).ehp,0))/(eDM(p)*SAFE):0},SAFE=130,away1=(ps,p)=>clamp(auT(ps,()=>ps.reduce((a,m)=>a+calc(m).dps,0))/eHP(p)*20,2,36);
+const safe=(ps,i)=>safeL(ps,pf(1,i)),safeL=(ps,p)=>{return ps.length?auT(ps,()=>ps.reduce((a,m)=>a+calc(m).ehp,0))/(eDM(p)*SAFE):0},SAFE=130,away1=(ps,p)=>clamp(auT(ps,()=>ps.reduce((a,m)=>a+calc(m).dps,0))/eHP(p)*20,2,36);
 const estH=i=>{let o=null;const f=()=>{const ps=party();if(!ps.length)return;const p=pf(),n=60*away1(ps,p)*clamp(safe(ps,i),.15,1)*.5;o={n,k:n*enK(),gold:pS('gold')*n*3*cur(ilv(p),1.15,1.1),xp:px1(i)*n*eXP(p)*.6*pS('xp'),mat:isD(i)&&i!=JH?n*enK()*(.062*matQ()+.03)*1.1:0}};i==cur1?f():withG(i,f);return o};
 function away(sec){deep=Math.max(HOME.filter(i=>mem(i).length).pop()||0,mem(XH).length?mq(XH):0,mem(JH).length?mq(JH):0);if(inTowerRun())endTower('left');const full=sec,m0={...G.mat},e0=G.es.length;sec=Math.min(sec,OFFMAX);const r={n:0,got:0,gs:0,min:Math.round(full/60),cap:full>OFFMAX,lv:[]},g0=G.gold,l0=G.ms.map(m=>m.lv),s0=G.ms.map(m=>({...m.sk}));
  jFix();for(const i of HM){if(!(i==cur1?G.party:G.gr[i].party).length)continue;const one=()=>{if(i==EN)enOff(sec);const p=pf(),ps=party(),n=Math.round(sec/60*away1(ps,p)*clamp(safe(ps,i),.15,1)*.5);if(isD(i)&&n>110&&G.top)G.top+=n/110|0;for(const m of ps){m.pk=pkN(m)+n*enK();if(m.es&&esUp(m.es,n*enK()*(rrF('e')?1.2:1))){refresh(m);(r.eu=r.eu||[]).push([m.n,m.es.k,m.es.l])}m.kc=(m.kc||0)+n/ps.length}esQ=1;esRoll(n,n/40,n/110);esQ=0;r.n+=n;if(i==JH)r.jn=n;G.kills+=n;G.gold+=Math.round(pS('gold')*(1+hdB())*n*3*cur(ilv(p),1.15,1.1));matsN(n);for(let q=0;q<20;q++)gain(px1(i)*n*eXP(p)*.6/20);
@@ -2181,7 +2184,7 @@ Object.assign(TG,{prism:'불',orb:'번개'});
 Object.assign(S5,{meteor:'태양이 두 배로 빨리 커져요',glacier:'4초 동안 멈춰요',tstorm:'벼락이 네 적에게 튀어요',prism:'땅 다섯 곳이 갈라져요',orb:'구슬이 두 개로 늘어요'});
 Object.assign(SW,{prism:[0,.9],orb:[0,.9],glacier:[0,1.2],tstorm:[.9,0]});
 Object.assign(SB,{prism:1.3,orb:.85,meteor:1,glacier:1,tstorm:1});
-SB.chain*=.62;SB.fire*=1.25;SB.fwall*=1.25;FU.thunderg.n='벼락 소나기';
+SB.chain*=.62;SB.fire=1.25;SB.fwall=1.25;FU.thunderg.n='벼락 소나기';
 
 /* ---- 비결: 스킬 칸을 쓰지 않는 카드. 두 가지를 고르고 셋까지 키운다. 정해진 레벨마다 한 장 ---- */
 const BK={
@@ -2621,7 +2624,7 @@ let BTL=null;const NN=10,shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j
 const wfF=r=>r.wf||(r.wf=clamp(tpf(Math.max(1,twTop()-1))+WFP,8,80));let WFP=-5;
 /* 탐험: 어울리는 직업이 있으면 빨라진다. 사냥과 함께 오르고 게임을 꺼 두어도 오른다 */
 const EXF={3:['war','arc'],4:['rog','arc'],5:['mag','pri','nec']},EXM=[0,.4,.65,.85,1],EXB=.45,rgS=d=>G.rg?.[d],gateOn=()=>ulk('gate')&&!!rgS(1),
- exSt=(i,p=mem(XH).map(find).filter(Boolean))=>p.filter(m=>EXF[i].includes(m.c)).length,exR1=(i,p=mem(XH).map(find).filter(Boolean))=>p.length?EXB*EXM[p.length]*(1+.25*exSt(i,p))*clamp(safe(p,i),.3,1):0,exRate=()=>exR1(rgS(1)?.sp||3);
+ exSt=(i,p=mem(XH).map(find).filter(Boolean))=>p.filter(m=>EXF[i].includes(m.c)).length,exR1=(i,p=mem(XH).map(find).filter(Boolean))=>p.length?EXB*EXM[p.length]*(1+.25*exSt(i,p))*clamp(safeL(p,DF[i]),.3,1):0,exRate=()=>exR1(rgS(1)?.sp||3);
 function rgOpen(){G.rg=G.rg||{};if(G.rg[1])return;const t0=Math.max(8,twTop()-1),l=[3,4,5].reduce((a,i)=>a+Math.min(20,(i==cur1?G.top:G.gr[i].top)||0),0);G.rg[1]={ex:l<6?10:Math.round(10+l/60*50),night:1,best:{},t0,sec:{},sc:{}}}
 /* 비밀: 조건을 이어서 채우면 풀린다. h는 귀띔, ex는 귀띔이 보이는 탐험도 */
 const SEC={
@@ -3794,7 +3797,7 @@ let qxOff=0;
 /* 한 시간에 버는 경험치 [꺼 둔 때, 켜 둔 때] */
 const qxR=(m,i)=>{if(!(i>0)||m.he)return[0,0];let o=0,n=1;const f=()=>{const p0=party(),ps=p0.includes(m)?p0:[...p0,m].slice(-PM),p=pf();n=ps.length;o=px1(i)*60*away1(ps,p)*clamp(safe(ps,i),.15,1)*.5*eXP(p)*.6*HX[n]*(ps.some(x=>x.ps?.k=='mentor2')?1.4:1)*golM('xp')*(pLg('mentor2')?1.2:1)};i==cur1?f():withG(i,f);const pr=o*QXL[n];return[o,m.xw===i&&m.xt?(m.xs+pr/12)/(m.xt/3600+1/12):pr]},
  /* 던전에 있지 않던 모험가도 이만큼은 받는다 */
- qxB=(q,m,h)=>q.h*450*eXP(h>2?DF[h]:Math.max(1,m.lv*.8))*1.2,
+ qxB=(q,m,h)=>q.h*450*eXP(h>2?sgL(h):Math.max(1,m.lv*.8))*1.2,
  qxM=m=>trB(m)*godB('xp')*(1+(XM.get(m)?.xp||0)/100)*(m.he?1+cheer().xp/100:1),
  /* 받은 뒤의 레벨. 스무 번에 나눠 받아서 던전에서 버는 것과 같게 */
  qxV=(m,x)=>{const c={...m},b=qxM(m);for(let i=0;i<20;i++){c.xp+=x/20*b*(1+Math.min(5,.12*Math.max(0,G.maxlv-c.lv)));while(c.lv<capLv(m)&&c.xp>=need(c.lv)){c.xp-=need(c.lv);c.lv++}}return c.lv},
@@ -3809,14 +3812,26 @@ const qxU=(m,a,b,g)=>`<div class="qxu">${b>a?`<b>Lv ${a} → <span>${b}</span></
 /* 버전 88: 마을 이름. 이름 끝에 "마을"을 이미 붙여 지었으면 두 번 붙이지 않는다 */
 function vilB(n){n=String(n||'');return n.replace(/\s*마을$/,'')||(n=='마을'?'':n)}
 function vilN(){return `${vilB(G.tn)}<em class="vm">마을</em>`}
-/* ===== 버전 92: 던전은 지역 여섯 곳, 지역마다 파티 하나. 얼마나 깊이 갈지는 파티가 정한다 =====
+/* ===== 버전 92: 던전은 지역 여섯 곳, 지역마다 파티 하나. 몇 단계에서 싸울지는 파티의 힘이 정한다 =====
    안에서는 전처럼 층 번호(1~20)를 쓴다. 노을 들판은 1~5, 나머지는 셋씩. 화면에는 지역 이름만 나온다. */
 const rgF=d=>d==1?[1,2,3,4,5]:[d*3,d*3+1,d*3+2],dF=i=>i==EN?dR(EN):i<6?1:i/3|0,RGD=[1,2,3,4,5,6],regOp=d=>d==1||isOpen(d*3),
  rgFl=d=>rgF(d).filter(i=>mem(i).length),rgIn=d=>rgFl(d).sort((a,b)=>mem(b).length-mem(a).length||b-a)[0]||0,
- dNm=i=>`${RGN[dF(i)]}, ${i<3?'앞마당':['입구','안쪽','깊은 곳'][(i-3)%3]}`,ro=s=>{const c=(s.charCodeAt(s.length-1)-0xAC00)%28;return s+(c==0||c==8?'로':'으로')},
+ dNm=i=>`${RGN[dF(i)]}, ${i<3?'앞마당':sg(i)+'단계'}`,ro=s=>{const c=(s.charCodeAt(s.length-1)-0xAC00)%28;return s+(c==0||c==8?'로':'으로')},
  rgWon=()=>RGD.filter(d=>rgF(d).some(i=>(i==cur1?G.top:G.gr[i].top)>0)).length,
- /* 이 파티가 그 지역에서 갈 수 있는 가장 깊은 곳. 들판의 앞마당은 누구나 갈 수 있다 */
- deepF=(t,d)=>rgF(d).filter(i=>i>2&&isOpen(i)&&safe(t,i)>=1&&away1(t,DF[i])>5).pop()||(d==1?1:0),
+ /* 버전 95: 지역마다 1~20단계. 몬스터 세기, 경험치, 골드, 장비는 단계만 따라가고(단계 s의 적 레벨은 DF[s]) 지역의 차이는 재료, 정수, 세트뿐이다.
+    G.sg[자리]=단계, G.sgp[자리]=그 단계를 고른 파티, G.sgf[지역]=손으로 고정한 단계(없으면 저절로) */
+ sgCap=()=>maxO(),sgFx=d=>G.sgf?.[d]?clamp(G.sgf[d],1,sgCap()):0,sg=i=>sgFx(dF(i))||clamp(G.sg?.[i]||i,1,sgCap()),sgL=i=>DF[isA(i)?sg(i):mq(i)],
+ /* 버티면서 경험치와 골드를 가장 많이 버는 단계. 너무 높아서 사냥이 느려지면 오히려 덜 번다 */
+ topS=t=>{let b=1,v=0;for(let s=1;s<=sgCap();s++){if(safeL(t,DF[s])<1)break;const x=away1(t,DF[s])*Math.sqrt(eXP(DF[s])*cur(ilv(DF[s]),1.15,1.1));if(x>=v){v=x;b=s}}return b},bestS=(t,d)=>sgFx(d)||topS(t),
+ /* 이 파티가 그 지역에서 설 자리. 3단계도 벅찬 파티는 들판의 앞마당에서 레벨에 맞는 적과 싸운다 */
+ rgE=d=>rgF(d).find(i=>i>2&&isOpen(i)&&!mem(i).length)||0,deepF=(t,d)=>regOp(d)&&(sgFx(d)||topS(t)>2)&&(rgFl(d).filter(i=>i>2)[0]||rgE(d))||(d==1?1:0),
+ /* 재료와 정수는 단계와 상관없이: 높은 단계에서 천천히 잡는 만큼 한 마리가 더 준다. 자주 부르므로 1분씩 기억한다 */
+ sgB=(s,d)=>Math.min(s,d*3+2),sgKC=new Map,sgK=i=>{const s=sg(i),c=sgKC.get(i),p=mem(i).join();if(c&&c.s==s&&c.p==p&&Math.abs(G.time-c.t)<60)return c.v;const t=dMs(i),v=t.length?clamp(away1(t,DF[sgB(s,dF(i))])/away1(t,DF[s]),1,18):1;sgKC.set(i,{s,p,t:G.time,v});return v},
+ /* 그 지역의 재료 질(0~2) */sgD=i=>isA(i)?clamp(sgB(sg(i),dF(i))-dF(i)*3,0,2):(mq(i)-3)%3,
+ /* 모든 파티가 높은 단계에서 벌면 골드와 경험치가 넘친다. 전에 깊은 지역부터 채웠을 때 벌던 양과 견줘 파티 수만큼 고르게 줄인다. 어느 지역에 있든 똑같이 줄인다 */
+ sgFq=[0,1,1],sgF=k=>{if(k!='gold'&&k!='xp')return 1;const P=HOME.filter(i=>isA(i)&&mem(i).length).length,c=sgCap(),q=P*100+c;if(sgFq[0]!=q){const D=RGD.filter(regOp).reverse(),g=f=>[cur(ilv(DF[f]),1.15,1.1),eXP(DF[f])],m=g(c),a=[0,0];for(let j=0;j<P;j++){const v=g(sgB(c,D[Math.min(j,D.length-1)]));a[0]+=v[0]/m[0]/P;a[1]+=v[1]/m[1]/P}sgFq[0]=q;sgFq[1]=P?a[0]**.7:1;sgFq[2]=P?a[1]**.4:1}return sgFq[k=='gold'?1:2]},
+ /* 파티가 바뀌면 다시 고르고, 강해지면 올리고, 힘에 부치면 내린다 */
+ sgSet=i=>{const t=isA(i)?dMs(i):[],d=dF(i);if(!t.length||sgFx(d))return 0;const p=[...mem(i)].sort((a,b)=>a-b).join(),c=sg(i),b=topS(t),P=G.sgp=G.sgp||{};if(p==P[i]&&!(b>c||safeL(t,DF[c])<.6))return 0;P[i]=p;(G.sg=G.sg||{})[i]=b;return b!=c},
  dMs=i=>mem(i).map(find).filter(Boolean),dFree=m=>m&&!m.he&&!m.q&&!inTw(m.id),dAim=i=>i==G.sue?.f||i==G.sup?.f,
  mvP=(t,i)=>{const f=t.map(m=>m.fx);for(const m of t)assign(m,-1);t.forEach((m,j)=>{assign(m,i);m.fx=f[j]})};
 /* 쉬는 모험가를 보낸다: 빈자리가 있는 파티를 먼저 채우고, 남으면 넷씩 묶어 가장 깊은 빈 지역으로 */
@@ -3826,18 +3841,20 @@ function autoPlace(){jFix();let n=0;const S=new Map,pw=m=>{let x=S.get(m);if(x==
   if(ld.length>K&&t.length==PM&&!t.slice(1).some(m=>m.ld))t[PM-1]=ld[ld.length-1];
   let i=RGD.filter(d=>regOp(d)&&!rgIn(d)).map(d=>deepF(t,d)).filter(Boolean).pop();
   /* 지역이 모두 찼으면 같은 지역의 다른 곳에 한 파티를 더 둔다 */
-  if(!i)i=HOME.filter(i=>isA(i)&&isOpen(i)&&!mem(i).length&&safe(t,i)>=1&&away1(t,DF[i])>5).pop()||rgF(1).find(i=>(i<3||isOpen(i))&&!mem(i).length)||HOME.find(i=>isA(i)&&isOpen(i)&&!mem(i).length);
+  if(!i)i=HOME.filter(i=>isA(i)&&isOpen(i)&&!mem(i).length&&bestS(t,dF(i))>2).pop()||rgF(1).find(i=>(i<3||isOpen(i))&&!mem(i).length)||HOME.find(i=>isA(i)&&isOpen(i)&&!mem(i).length);
   if(!i)break;for(const m of t)go(m,i)}
- return n}
+ if(n)for(const i of HOME)sgSet(i);return n}
 /* 한 지역에 파티가 둘이면 하나로 합친다. 모험가가 자리보다 많을 때만 둘을 둔다 */
 function dFix(){const op=RGD.filter(regOp),N=op.reduce((a,d)=>a+rgFl(d).reduce((b,i)=>b+mem(i).length,0),0);if(N>op.length*PM)return 0;let n=0;
  for(const d of op){const l=rgFl(d);if(l.length<2||l.some(i=>gone(i)))continue;const i=l.find(dAim)||rgIn(d);for(const j of l)if(j!=i)for(const m of dMs(j)){const fx=m.fx;assign(m,-1);if(mem(i).length<PM){assign(m,i);m.fx=fx}n++}reFl(d)}
  xdFix();return n}
-/* 그 지역 안에서 힘에 맞는 깊이로 옮긴다 */
-function reFl(d){const i=rgIn(d);if(!i||gone(i)||dAim(i)||rgFl(d).length>1)return 0;const t=dMs(i),j=deepF(t,d);if(j==i||j<i&&!(i>2&&(safe(t,i)<.6||!isOpen(i)))||!j)return 0;mvP(t,j);return 1}
-/* 강해진 파티는 더 깊은 빈 지역으로, 힘에 부치면 얕은 지역으로. 손으로 보낸 파티(fx)는 그 지역 안에서만 움직인다 */
+/* 그 지역 파티들의 단계를 맞춘다. 앞마당의 파티는 3단계를 버틸 만하면 안으로 들어간다 */
+function reFl(d){let n=0;for(const i of rgFl(d)){let j=i;if(i<3&&!gone(i)&&!dAim(i)&&rgE(1)&&(sgFx(1)||topS(dMs(i))>2)){j=rgE(1);mvP(dMs(i),j);n++}n+=sgSet(j)?1:0}return n}
+/* 단계 고정: 0이면 저절로 */
+function sgPin(d,s){G.sgf=G.sgf||{};if(s)G.sgf[d]=clamp(s,1,sgCap());else{delete G.sgf[d];if(G.sgp)for(const i of rgF(d))delete G.sgp[i]}sgKC.clear();reFl(d)}
+/* 새로 열린 빈 지역으로 옮기고, 3단계도 벅차면 들판 앞마당으로. 손으로 보낸 파티(fx)는 그 지역 안에서만 움직인다 */
 function advance(){let n=dFix();const N=()=>RGD.reduce((a,d)=>a+rgFl(d).length,0),free=t=>!t.some(m=>m.fx||m.lk||!dFree(m));
- for(const d of [...RGD].reverse())for(const i of rgFl(d)){if(gone(i)||dAim(i))continue;const t=dMs(i),weak=i>2&&safe(t,i)<.6;if(free(t)){const e=RGD.filter(e=>regOp(e)&&!rgIn(e)&&(e>d||weak&&!deepF(t,d))).map(e=>deepF(t,e)).filter(Boolean).pop();if(e){mvP(t,e);n++;continue}if(weak&&!deepF(t,d)){for(const m of t)assign(m,-1);n++;continue}}n+=reFl(d)}
+ for(const d of [...RGD].reverse())for(const i of rgFl(d)){if(gone(i)||dAim(i))continue;const t=dMs(i),weak=i>2&&!deepF(t,d)||d==1&&i>2&&!sgFx(1)&&topS(t)<3&&safe(t,i)<.6;if(free(t)){const e=RGD.filter(e=>regOp(e)&&!rgIn(e)&&(e>d||weak)).map(e=>deepF(t,e)).filter(Boolean).pop();if(e){mvP(t,e);n++;continue}if(weak){for(const m of t)assign(m,-1);n++;continue}}n+=reFl(d)}
  /* 작은 파티끼리는 뭉친다 */
  const l=RGD.flatMap(rgFl).filter(i=>!gone(i)&&!dAim(i)&&free(dMs(i))).sort((a,b)=>mem(a).length-mem(b).length||a-b),all=RGD.flatMap(rgFl).reduce((a,i)=>a+mem(i).length,0);
  if(l.length>1&&N()>Math.ceil(all/PM)){for(const m of dMs(l[0])){const j=l.slice(1).filter(j=>mem(j).length<PM&&(j<3||safe([...dMs(j),m],j)>=.8)).pop();if(j){assign(m,-1);assign(m,j);n++}}}
@@ -3848,10 +3865,10 @@ function qBack(m,h){if(m.he){if(h>=0)assign(m,JH);return}if(h==XH){if(rgS(1)?.on
 function d6Mig(){if(G.d6)return;G.d6=1;if(G.intro){G.d6=2;return}const r=rgS(1);G.sup=G.sue=null;if(r){const t=r.ex<100?(r.go||[]).map(find).filter(m=>dFree(m)&&[3,4,5].includes(where(m))).slice(0,PM):[];const w=exBest(t);delete r.go;if(t.length)exGo(t,w)}replace();G.d6=2}
 /* ---- 탐험대: 성문 밖을 살피는 한 무리. 던전 명단에서 빠지고, 싸워서 버는 것은 던전에 있을 때와 같다 ---- */
 const EXN={3:'언덕',4:'돌담길',5:'풍차 마을'},exMs=()=>dMs(XH);
-function xdFix(){const t=exMs(),d=G.xd||1;if(!t.length)return;const n=HOME.filter(j=>isA(j)&&isOpen(j)&&safe(t,j)>=1&&away1(t,DF[j])>5).pop()||1;if(n>d||n<d&&(!isOpen(d)||d>2&&safe(t,d)<.6)){G.xd=n;if(cur1==XH)G.k=0;else G.gr[XH].k=0}if(cur1==XH)G.top=Math.max(1,G.top||0);else G.gr[XH].top=Math.max(1,G.gr[XH].top||0)}
+function xdFix(){const t=exMs(),d=G.xd||1;if(!t.length)return;const n=HOME.filter(j=>isA(j)&&isOpen(j)&&safeL(t,DF[j])>=1&&away1(t,DF[j])>5).pop()||1;if(n>d||n<d&&(!isOpen(d)||d>2&&safeL(t,DF[d])<.6)){G.xd=n;if(cur1==XH)G.k=0;else G.gr[XH].k=0}if(cur1==XH)G.top=Math.max(1,G.top||0);else G.gr[XH].top=Math.max(1,G.gr[XH].top||0)}
 /* 알아서 고르기: 용사, 길드장, 의뢰 중, 잠근 사람은 빼고, 버틸 수 있는 가장 약한 넷. 어울리는 직업이 먼저. 길드장밖에 없으면 길드장도 간다 */
 function exPick(i){const L=x=>G.ms.filter(m=>dFree(m)&&!m.lk&&(x||!m.ld)).map(m=>({m,v:val(calc(m)),s:EXF[i].includes(m.c)?1:0})).sort((a,b)=>b.s-a.s||a.v-b.v);let p=L(0);if(p.length<2)p=L(1);if(!p.length)return[];const t=p.slice(0,PM),o=p.slice(PM);
- while(o.length&&safe(t.map(x=>x.m),i)<1){t.sort((a,b)=>a.v-b.v);const j=o.findIndex(x=>x.v>t[0].v);if(j<0)break;t[0]=o.splice(j,1)[0]}return t.map(x=>x.m)}
+ while(o.length&&safeL(t.map(x=>x.m),DF[i])<1){t.sort((a,b)=>a.v-b.v);const j=o.findIndex(x=>x.v>t[0].v);if(j<0)break;t[0]=o.splice(j,1)[0]}return t.map(x=>x.m)}
 function exGo(t,sp){const r=rgS(1);if(!r||!t.length)return 0;for(const m of exMs())if(!t.includes(m))assign(m,-1);for(const m of t){if(where(m)!=XH){assign(m,-1);assign(m,XH)}m.rs=m.fx=0}r.sp=sp||r.sp||3;r.on=1;G.xd=0;xdFix();if(G.d6>1)autoPlace();return exMs().length}
 const exBest=t=>[3,4,5].map(i=>[t.filter(m=>EXF[i].includes(m.c)).length,i]).sort((a,b)=>b[0]-a[0])[0][1],exSend=i=>exGo(exPick(i),i);
 function exEnd(){const r=rgS(1);if(r)r.on=0;for(const m of exMs())assign(m,-1);G.xd=0;autoPlace()}
@@ -3862,7 +3879,7 @@ function replace(){for(const m of G.ms)if(dFree(m)&&!m.lk&&where(m)!=XH&&where(m
 function dung(go,p0){if(p0||!shown()||!$('bd')){bC=new Map();bS=find(p0?.m)?.he?null:p0?.m||null;bF=0;bU=null}flush();
  const keep=$('bd')&&shown()&&!p0&&typeof go!='number'?[$('sheet').scrollTop,$('ty').scrollLeft]:null,sm=bS&&find(bS);if(!sm||sm.q)bS=null;
  const m0=bS?sm:null,rest=G.ms.filter(m=>!m.he&&idle(m)).sort((a,b)=>b.lv-a.lv),out=G.ms.filter(m=>m.q&&!m.he),ex=exMs(),r=rgS(1);
- const e=sheet(`<div id="bd"></div><h2>던전</h2><p class="d6p">한 지역에 넷까지. 강해지면 알아서 더 깊이 가요.</p><div class="bq"><button class="btn mid" id="ap" ${rest.length?'':'disabled'}>쉬는 모험가<br>보내기</button><button class="btn mid" id="ra">고정 풀고<br>다시 배치</button><button class="btn mid" id="bu" ${bU?'':'disabled'}>되돌리기</button></div><div class="dg d6g"></div>${gateOn()&&(ex.length||r.ex<100)?`<button class="d6x" id="rgc"><span><b>성문 밖 탐험</b><small>${ex.length?`${EXN[r.sp||3]}에 ${ex.length}명, `:''}들판 ${Math.floor(r.ex)}%${ex.length?'':'. 아직 아무도 안 갔어요'}</small></span><i></i><span class="d">성문 ›</span></button>`:''}<div class="tray"><div class="tb"></div><div id="ty"></div></div>`),D0=e.querySelector('.dg'),TB=e.querySelector('.tb'),TY=$('ty');
+ const e=sheet(`<div id="bd"></div><h2>던전</h2><p class="d6p">한 지역에 넷까지. 강해지면 단계가 저절로 올라요. 경험치와 골드는 단계만 따라가요.</p><div class="bq"><button class="btn mid" id="ap" ${rest.length?'':'disabled'}>쉬는 모험가<br>보내기</button><button class="btn mid" id="ra">고정 풀고<br>다시 배치</button><button class="btn mid" id="bu" ${bU?'':'disabled'}>되돌리기</button></div><div class="dg d6g"></div>${gateOn()&&(ex.length||r.ex<100)?`<button class="d6x" id="rgc"><span><b>성문 밖 탐험</b><small>${ex.length?`${EXN[r.sp||3]}에 ${ex.length}명, `:''}들판 ${Math.floor(r.ex)}%${ex.length?'':'. 아직 아무도 안 갔어요'}</small></span><i></i><span class="d">성문 ›</span></button>`:''}<div class="tray"><div class="tb"></div><div id="ty"></div></div>`),D0=e.querySelector('.dg'),TB=e.querySelector('.tb'),TY=$('ty');
  if($('rgc')){for(const m of ex)$('rgc').querySelector('i').append(face1(m,34));$('rgc').onclick=()=>{snd('tap');gateV('x')}}
  const fin=()=>{dFix();if(scene=='gr'&&cur1!=TW&&!mem(cur1).length)goTown();panel();save();dung()},act=f=>{const u=snapP();if(f()!==false){bU=u;snd('equip')}fin()};
  $('ap').onclick=()=>act(()=>{const n=sendAll();bS=null;note(n?`${n}명을 던전으로 보냈어요`:'지금은 보낼 만한 곳이 없어요')});$('ra').onclick=()=>act(()=>{replace();bS=null;note('잠근 모험가만 빼고 알맞은 곳으로 다시 보냈어요')});$('bu').onclick=()=>{backP(bU);bU=null;bS=null;snd('tap');fin()};
@@ -3873,7 +3890,7 @@ function dung(go,p0){if(p0||!shown()||!$('bd')){bC=new Map();bS=find(p0?.m)?.he?
  const chip=(m,q)=>{const b=el('button',(q?'ch':'d6c')+(m0==m?' on':'')+(m.q?' q':''));b.style.setProperty('--c',CL[m.c].c);b.append(fc1(m),el('b','',q?(m.ld?'♛':'')+m.n:m.n));if(q)b.append(el('small','',m.q?'의뢰 중':`Lv ${m.lv}`));b.setAttribute('aria-label',`${mn(m)} Lv ${m.lv}${m.ld?' 길드장':''}`);b.onclick=x=>{x.stopPropagation();if(b.dg){b.dg=0;return}tap(m)};if(q&&!m.q)drag(b,m,put1);return b};
  const rows=[1,2,3,4,5,6,...(isOpen(EN)||twTop()>50?[7]:[])];
  for(const d of rows){const o=op(d),i=at(d),p=o&&i?dMs(i):[],rg=REG[d==7?dR(EN)-1:d-1],pv=m0&&o&&where(m0)!=i&&p.length<PM,x2=o&&d<7&&rgFl(d).length>1?rgFl(d).filter(j=>j!=i).reduce((a,j)=>a+mem(j).length,0):0,
-   st=!o?`여정 ${d==7?UNL[EN]:UNL[d*3]}%를 지나면 열려요`:pv?(([t,c])=>`<span class="${c}">${t}</span>`)(risk([...p,m0],fit(m0,d))):p.length?(gv(i).lw>G.time-900&&G.time>900?'<span class="dn">자주 쓰러져요</span>':d==7?`깊이 ${enD()}, 최고 ${G.en?.b||0}`:dNm(i).split(', ')[1]+(x2?` 외 ${x2}명 더`:'')):'비어 있어요',
+   st=!o?`여정 ${d==7?UNL[EN]:UNL[d*3]}%를 지나면 열려요`:pv?d==7||fit(m0,d)<3?(([t,c])=>`<span class="${c}">${t}</span>`)(risk([...p,m0],fit(m0,d))):`<span class="up">${bestS([...p,m0],d)}단계에서 싸워요</span>`:p.length?(gv(i).lw>G.time-900&&G.time>900?'<span class="dn">자주 쓰러져요</span>':d==7?`깊이 ${enD()}, 최고 ${G.en?.b||0}`:dNm(i).split(', ')[1]+(sgFx(d)?' 고정':'')+(x2?` 외 ${x2}명 더`:'')):'비어 있어요',
    v=el('div','fl d6'+(o?'':' lk')+(bF==d?' tg':'')+(pv?' can':''),`<button class="d6n"><b>${d==7?'끝없는 던전':RGN[d]}</b><small>${st}${p.some(m=>m.fx)&&!pv?' <span class="fxt">고정</span>':''}</small></button><div class="d6s"></div>`);
   v.style.setProperty('--g',rg.g[2]);v.style.setProperty('--a',rg.ac);v.dataset.f=d;D0.append(v);const S0=v.querySelector('.d6s'),N=v.querySelector('.d6n');N.setAttribute('aria-label',(d==7?'끝없는 던전':RGN[d])+' 살펴보기');
   N.onclick=x=>{x.stopPropagation();if(m0&&o)return put1(m0,d);snd('tap');floorS(d==7?EN:i||rgF(d)[0])};if(!o)continue;
@@ -3884,13 +3901,17 @@ function dung(go,p0){if(p0||!shown()||!$('bd')){bC=new Map();bS=find(p0?.m)?.he?
  e.querySelector('.tray').style.display=m0||bF||rest.length?'':'none';if($('t1'))$('t1').onclick=()=>rest1(m0);if($('t2'))$('t2').onclick=()=>sheetM(m0);if($('t3'))$('t3').onclick=()=>{bF=0;dung()};for(const m of rest)TY.append(chip(m,1));TY.style.display=rest.length?'':'none';TY.onclick=()=>{if(m0&&where(m0)>=0)rest1(m0)};
  if(keep){e.scrollTop=keep[0];TY.scrollLeft=keep[1]}else{const t=p0?.f?dF1(p0.f):typeof go=='number'?go:0;if(t)D0.querySelector(`[data-f="${t}"]`)?.scrollIntoView({block:'nearest'})}}
 /* 한 지역 살펴보기와 파티 짜기 */
-function floorS(i){if(i==JH||i==TW)return tower();if(i==XH)return gateV('x');flush();const d=dF(i),en=i==EN;if(!en)i=rgIn(d)||(regOp(d)?rgF(d).filter(i=>i<3?d==1:isOpen(i))[0]:rgF(d)[0]);const p=dMs(i),[t,c]=p.length?risk(p,i):['',''],op0=en?isOpen(EN):regOp(d),lo=DF[Math.max(3,rgF(d)[0])],hi=DF[rgF(d).filter(i=>i>2).pop()],wn=rgF(d).some(j=>gv(j).top>0);
- const e=sheet(`<button class="bk">‹ 던전</button><h2>${en?`끝없는 던전 깊이 ${enD()}`:RGN[d]}</h2><p>${en?'90마리 뒤에 나오는 주인을 이기면 하나 내려가고, 쓰러지면 하나 올라와요. 적을 너무 느리게 잡게 되면 그 깊이에 머물며 힘을 길러요. 5만큼 깊어질 때마다 지역이 바뀌어요.':`적 레벨 ${lo}에서 ${hi}. 깊이 들어갈수록 적이 세고 많이 얻어요. ${d==1?'아직 약한 모험가는 앞마당에서 레벨에 맞는 적과 싸워요. ':''}90마리를 잡을 때마다 이곳의 주인 ${josa(MOB[BOSS[d-1]].n,'이','가')} 나와요.`}</p>${en?`<div class="kp"><div>지금 지역<b>${RGN[d]}</b></div><div>최고 깊이<b>${G.en?.b||0}</b></div><div>적 레벨<b>${DF[EN]}</b></div><div>한 마리에서 얻는 것<b>${enB().toFixed(1)}배</b></div></div>`:''}${op0?'':`<div class="gt"><small>아직 잠겨 있어요</small>여정 ${en?UNL[EN]:UNL[d*3]}%를 지나면 열려요</div>`}${en?`<div class="two" style="margin-bottom:10px"><button class="btn mid" id="en0">${G.en?.st?'이 깊이에 머물기':'계속 내려가기'}<small>눌러서 바꾸기</small></button><button class="btn mid" id="en1">가장 센 넷 보내기</button></div><p>재료, 정수, 전설, 극악 조각, 처치 과제와 숙련도가 깊이마다 10%씩 더 쌓여요. 처음 이긴 깊이마다 태양 조각 1개, 10마다 황금 엘릭서 1병을 얻어요. 길드원은 알아서 오지 않아요.</p>`:''}<div class="mts">${mt('c'+d,MAT['c'+d],0,'가진 것 '+have('c'+d))}${mt('r'+d,MAT['r'+d],0,'가진 것 '+have('r'+d))}</div>${p.length?`<div class="gt ${c=='up'?'ok':c=='dn'?'ng':''}"><small>${en?'이 파티에게는':`지금 ${dNm(i).split(', ')[1]}에 있어요`}</small><span class="${c}">${t}</span></div><div class="two" style="margin-top:0"><button class="btn pri" id="fg">싸움 보기</button><button class="btn mid" id="fr">모두 쉬게 하기</button></div>${ldOf(p)?`<button class="gtb" id="fgl" style="margin-top:8px">${golT(ldOf(p),' ▾')}</button>`:''}`:''}${op0?`<h3>보낼 모험가 ${p.length}/${PM}</h3><div id="tl"></div>`:''}<h3>나오는 적</h3><div class="foe">${[...RM[d-1],...RX[d-1]].map(k=>`<div><i data-fo="${k}"></i><span><b>${MOB[k].n}</b> <u>${spT1(k)}</u><small>${ROLE[k]?RT[ROLE[k]]:MOB[k].range?'멀리서 쏴요':GAIT[k]=='zig'?'이리저리 흔들며 다가와요':GAIT[k]=='hop'?'껑충껑충 뛰어요':GAIT[k]=='burst'?'갑자기 달려들어요':'다가와서 때려요'}</small></span></div>`).join('')}<div><i data-fo="${BOSS[d-1]}"></i><span><b>${MOB[BOSS[d-1]].n}</b> <u>${wn?'이겨 본 주인':'이곳의 주인'}</u><small>${BT1[BOSS[d-1]]}</small></span></div></div><h3>이곳의 정수</h3><div class="esf"></div>`);fillM();
+function floorS(i){if(i==JH||i==TW)return tower();if(i==XH)return gateV('x');flush();const d=dF(i),en=i==EN;if(!en)i=rgIn(d)||(regOp(d)?rgF(d).filter(i=>i<3?d==1:isOpen(i))[0]:rgF(d)[0]);const p=dMs(i),[t,c]=p.length?risk(p,i):['',''],op0=en?isOpen(EN):regOp(d),wn=rgF(d).some(j=>gv(j).top>0);
+ const e=sheet(`<button class="bk">‹ 던전</button><h2>${en?`끝없는 던전 깊이 ${enD()}`:RGN[d]}</h2><p>${en?'90마리 뒤에 나오는 주인을 이기면 하나 내려가고, 쓰러지면 하나 올라와요. 적을 너무 느리게 잡게 되면 그 깊이에 머물며 힘을 길러요. 5만큼 깊어질 때마다 지역이 바뀌어요.':`경험치, 골드, 장비는 단계만 따라가서 어느 지역이든 같아요. 재료와 정수, 세트 장비는 지역마다 달라요. 90마리를 잡을 때마다 이곳의 주인 ${josa(MOB[BOSS[d-1]].n,'이','가')} 나와요.`}</p>${en?`<div class="kp"><div>지금 지역<b>${RGN[d]}</b></div><div>최고 깊이<b>${G.en?.b||0}</b></div><div>적 레벨<b>${DF[EN]}</b></div><div>한 마리에서 얻는 것<b>${enB().toFixed(1)}배</b></div></div>`:''}${op0?'':`<div class="gt"><small>아직 잠겨 있어요</small>여정 ${en?UNL[EN]:UNL[d*3]}%를 지나면 열려요</div>`}${en?`<div class="two" style="margin-bottom:10px"><button class="btn mid" id="en0">${G.en?.st?'이 깊이에 머물기':'계속 내려가기'}<small>눌러서 바꾸기</small></button><button class="btn mid" id="en1">가장 센 넷 보내기</button></div><p>재료, 정수, 전설, 극악 조각, 처치 과제와 숙련도가 깊이마다 10%씩 더 쌓여요. 처음 이긴 깊이마다 태양 조각 1개, 10마다 황금 엘릭서 1병을 얻어요. 길드원은 알아서 오지 않아요.</p>`:''}<div class="mts">${mt('c'+d,MAT['c'+d],0,'가진 것 '+have('c'+d))}${mt('r'+d,MAT['r'+d],0,'가진 것 '+have('r'+d))}</div>${p.length?`<div class="gt ${c=='up'?'ok':c=='dn'?'ng':''}"><small>${en?'이 파티에게는':`지금 ${dNm(i).split(', ')[1]}에서 싸워요`}</small><span class="${c}">${t}</span></div><div class="two" style="margin-top:0"><button class="btn pri" id="fg">싸움 보기</button><button class="btn mid" id="fr">모두 쉬게 하기</button></div>${ldOf(p)?`<button class="gtb" id="fgl" style="margin-top:8px">${golT(ldOf(p),' ▾')}</button>`:''}`:''}${sgH(i,d,en,op0,p)}${op0?`<h3>보낼 모험가 ${p.length}/${PM}</h3><div id="tl"></div>`:''}<h3>나오는 적</h3><div class="foe">${[...RM[d-1],...RX[d-1]].map(k=>`<div><i data-fo="${k}"></i><span><b>${MOB[k].n}</b> <u>${spT1(k)}</u><small>${ROLE[k]?RT[ROLE[k]]:MOB[k].range?'멀리서 쏴요':GAIT[k]=='zig'?'이리저리 흔들며 다가와요':GAIT[k]=='hop'?'껑충껑충 뛰어요':GAIT[k]=='burst'?'갑자기 달려들어요':'다가와서 때려요'}</small></span></div>`).join('')}<div><i data-fo="${BOSS[d-1]}"></i><span><b>${MOB[BOSS[d-1]].n}</b> <u>${wn?'이겨 본 주인':'이곳의 주인'}</u><small>${BT1[BOSS[d-1]]}</small></span></div></div><h3>이곳의 정수</h3><div class="esf"></div>`);fillM();
  e.querySelectorAll('[data-fo]').forEach(x=>{const k=x.dataset.fo,B=MOB[k].boss;x.replaceWith(mkc(48,48,g=>{const z=Math.min(.42,40/MOB[k].h);g.translate(B?28:25,45);g.scale(z,z);drawMob(g,k,0,0,0)}))});for(const k of esFl(i<3?3:i)){const b=el('div','esc');b.append(esIc(k,46,!G.esx[k]),el('small','',`<b>${esN(k)}</b>${esD(k,1)}`));e.querySelector('.esf').append(b)}e.querySelector('.bk').onclick=()=>dung(0,{f:i});
  if($('fgl'))$('fgl').onclick=()=>golSh(ldOf(p),()=>floorS(i));
  if($('en0'))$('en0').onclick=()=>{G.en=G.en||{d:1,b:0,st:0};G.en.st=G.en.st?0:1;snd('tap');save();keepY(()=>floorS(i))};if($('en1'))$('en1').onclick=()=>{const h=G.ms.filter(m=>!m.he&&!m.q&&!m.lk).sort((a,b)=>val(calc(b))-val(calc(a))).slice(0,PM);if(!h.length)return note('보낼 수 있는 마을 모험가가 없어요');if(!op0)return note(`여정 ${UNL[i]}%를 지나면 열려요`);for(const id of[...mem(i)]){const m=find(id);if(!h.includes(m)){assign(m,-1);m.rs=0}}for(const m of h){assign(m,-1);assign(m,i);m.fx=1}snd('equip');panel();save();floorS(i)};
- if(p.length){$('fg').onclick=()=>goGr(i);$('fr').onclick=()=>{for(const m of p){assign(m,-1);m.rs=1}snd('tap');if(scene=='gr'&&cur1==i)goTown();panel();save();floorS(i)}}
+ sgB1(e,i,d);if(p.length){$('fg').onclick=()=>goGr(i);$('fr').onclick=()=>{for(const m of p){assign(m,-1);m.rs=1}snd('tap');if(scene=='gr'&&cur1==i)goTown();panel();save();floorS(i)}}
  if(op0)for(const m of G.ms.filter(m=>!m.he).sort((a,b)=>(where(b)==i)-(where(a)==i)||(where(a)>=0)-(where(b)>=0)||val(calc(b))-val(calc(a)))){const on=where(m)==i,s=calc(m),b=mRow(m,()=>{if(!on&&p.length>=PM)return note('넷까지 들어가요. 먼저 한 명을 눌러 빼 주세요');assign(m,on?-1:i);m.rs=on?1:0;m.fx=on?0:1;if(!en){dFix();reFl(d)}snd('equip');panel();save();const y=e.scrollTop;floorS(i);e.scrollTop=y},`피해 ${fmt(s.dps)}, 버팀 ${fmt(s.ehp)}`);b.disabled=!!m.q;if(on){b.classList.add('on');b.style.boxShadow=''}$('tl').append(b)}}
+/* 단계 고르기: 저절로가 기본. 누르면 그 단계에 고정된다 */
+const sgH=(i,d,en,op0,p)=>{if(en||!op0||!isOpen(3))return'';const f=sgFx(d),s=i<3?0:sg(i),c=sgCap(),x=p.length?estH(i):null;
+ return`<h3>단계</h3><div class="sgr"><button class="btn mid" id="sg0" aria-label="한 단계 낮추기" ${!s||s<2?'disabled':''}>−</button><div><b>${s?s+'단계':'앞마당'}</b><small>적 레벨 ${Math.round(i<3?tlv(i):DF[s])}</small></div><button class="btn mid" id="sg1" aria-label="한 단계 높이기" ${s>=c?'disabled':''}>+</button><button class="btn ${f?'mid':'pri'}" id="sg2" ${f?'':'disabled'}>${f?'저절로 하기':'저절로'}</button></div>${x?`<div class="kp"><div>한 시간 골드<b>${fmt(x.gold)}</b></div><div>한 시간 경험치<b>${fmt(x.xp)}</b></div><div>한 시간 재료<b>${fmt(x.mat)}</b></div></div>`:''}<p>${f?'이 단계에 고정했어요. 힘에 부쳐도 내려오지 않아요.':s?'파티가 버티면서 가장 많이 버는 단계로 저절로 가요. − 나 +를 누르면 그 단계에 고정돼요.':'아직 약한 모험가는 앞마당에서 레벨에 맞는 적과 싸워요.'} 지금은 ${c}단계까지 열렸고, 여정을 나아가면 20단계까지 열려요.</p>`},
+ sgB1=(e,i,d)=>{const go=s=>()=>{snd('tap');sgPin(d,s);panel();save();const y=e.scrollTop;floorS(i);$('sheet').scrollTop=y},s=i<3?2:sg(i);if($('sg0')){$('sg0').onclick=go(s-1);$('sg1').onclick=go(s+1);$('sg2').onclick=go(0)}};
 /* ---- 성문 밖 탐험: 그림 지도의 세 곳 ---- */
 const EXP={3:[62,92],4:[178,112],5:[292,94]};
 function exMap(g,W,H,r){const x=W/360,y=H/170,q=g.createLinearGradient(0,0,0,H);g.save();g.scale(x,y);q.addColorStop(0,'#5a4a8c');q.addColorStop(.45,'#e88a6a');q.addColorStop(.62,'#ffd08a');q.addColorStop(1,'#ffd08a');g.fillStyle=q;g.fillRect(0,0,360,170);
