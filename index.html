@@ -1346,7 +1346,7 @@ const GN=['견습 모험가','숙련 모험가','정예 모험가','전설의 �
 const find=id=>G.ms.find(m=>m.id==id),inTw=id=>cur1==TW?G.party.includes(id):G.gr[TW].party.includes(id),party=()=>G.party.map(find).filter(m=>m&&(cur1==TW||!inTw(m.id)));
 const where=m=>{flush();return HM.find(i=>G.gr[i].party.includes(m.id))??-1};
 /* 잠재력 S, 3성, 기다리던 패시브 손님은 하루 동안 붙잡아 둔다. 두 명까지 */
-const LKT=86400,LKM=2,lkG=m=>potN(m)>=365||!!m.s3||!!(G.ws&&m.ps&&m.ps.k==G.ws),lkd=()=>G.guests.filter(m=>m.lt>0),gFree=()=>G.guests.filter(m=>!(m.lt>0)),gkC=m=>Math.round(2500*cur(ilv(G.mx),1.15,1.1))*2**(m.ln||0),lkMore=m=>{const c=gkC(m);if(!(m.lt>0)||G.gold<c)return false;G.gold-=c;m.ln=(m.ln||0)+1;m.lt+=LKT;return true};
+const LKT=86400,LKM=2,lkG=m=>potN(m)>=365||!!m.s3||!!(G.ws&&m.ps&&m.ps.k==G.ws),lkd=()=>G.guests.filter(m=>m.lt>0),gFree=()=>G.guests.filter(m=>!(m.lt>0)),gkC=m=>5e5*2**(m.ln||0),lkMore=m=>{const c=gkC(m);if(!(m.lt>0)||G.gold<c)return false;G.gold-=c;m.ln=(m.ln||0)+1;m.lt+=LKT;return true};
 function lkTick(dt,off){for(const m of lkd()){m.lt-=dt;if(m.lt>0){if(!off&&m.lt<=3600&&!m.mt1&&!m.lw){m.lw=1;emit('gwn',m)}continue}if(off){m.lt=3600;continue}if(on.busy&&on.busy()){m.lt=1;continue}m.lt=0;const ok=hire(m);if(!ok)sendOff(m);emit('gex',m,ok)}}
 function lkNew(){if(G.intro)return;for(const m of G.guests)if(!(m.lt>0)&&lkG(m)&&lkd().length<LKM){m.lt=LKT;emit('gs',m)}}
 const vLog=(m,r)=>{const l=G.vl=G.vl||[];l.unshift({id:m.id,n:m.n,c:m.c,p:potN(m),st:statS(m),ps:m.ps||0,r});if(l.length>10)l.length=10};
@@ -1387,11 +1387,11 @@ function retire(m,k,to,st,gd){if(m.q)return 0;sbAll();gd=!!gd&&canGrad(m);if(!gd
  if(gd)G.du=(G.du||0)+1;else if(canPass(m))G.dr=(G.dr||0)+1;
  const f=rtB(m),f0=G.bf,w=where(m);if(k||st)jlog('ret',`${josa(mn(m),'이','가')} ${mn(to)}에게 ${[k&&SK[k].n,st&&stS(sl)].filter(Boolean).join(', ')} 전수하고 떠났어요`.replace(/(\S+) 전수하고/,(_,x)=>josa(x,'을','를')+' 전수하고'));if(m.exn>1)G.el.any=(G.el.any||0)+(m.exn>>1);G.bf=+Math.min(BFMAX,G.bf+f).toFixed(2);if(f){const x={n:m.n,c:m.c,lv:m.lv,k,st,sn,gd:gd?1:0,pr:m.pr,br:m.br};G.ret.push(x);if(gd){const t=tGrad(x,m);if(t)emit('tlg',t)}}G.ms=G.ms.filter(x=>x!=m);assign(m,-1);if(to&&m.he&&!to.he){if(to.ld)setLd(to,0);setHe(to)}if(to)refresh(to);refreshAll();return+(G.bf-f0).toFixed(2)}
 /* 배운 스킬 다시 굴리기: 같은 등급끼리, 단계와 숙련은 이어진다 */
-const rkC=m=>{const n=m.rkn||0,d=Math.max(1,dR(maxO()));return{g:Math.round(900*(1+n)*cur(ilv(G.mx),1.15,1.1)),d,c:25*(1+n),r:0}},rkPool=(m,k)=>Object.keys(SK).filter(x=>SK[x].r==SK[k].r&&(!SK[x].r||G.sb?.[x])&&!m.sk[x]&&(!SK[x].c||SK[x].c==m.c)),canRk=(m,k)=>!rvK(m,k)&&!m.hr?.[k]&&!(m.fi||[]).includes(k)&&rkPool(m,k).length>0;
+const rkC=m=>{const n=m.rkn||0,d=Math.max(1,dR(maxO()));return{g:15e4*(1+n),d,c:25*(1+n),r:0}},rkPool=(m,k)=>Object.keys(SK).filter(x=>SK[x].r==SK[k].r&&(!SK[x].r||G.sb?.[x])&&!m.sk[x]&&(!SK[x].c||SK[x].c==m.c)),canRk=(m,k)=>!rvK(m,k)&&!m.hr?.[k]&&!(m.fi||[]).includes(k)&&rkPool(m,k).length>0;
 function rollSk(m,k){const c=rkC(m);if(!canRk(m,k)||!tuN(m)||G.gold<c.g||!canPay(c.d,c))return false;G.gold-=c.g;payM(c.d,c);m.rkn=(m.rkn||0)+1;m.tu=(m.tu||0)+1;m.rk={k,o:rkPool(m,k).sort(()=>R()-.5).slice(0,3)};return true}
 function takeSk(m,x){const k=m.rk.k;m.rk=null;if(!x)return;const o={},t={};for(const q in m.sk)o[q==k?x:q]=m.sk[q];for(const q in m.mt)t[q==k?x:q]=m.mt[q];m.sk=o;m.mt=t;if(m.nat&&m.nat[k]){m.nat[x]=m.nat[k];delete m.nat[k]}m.off=null;refresh(m)}
 /* 스킬 잊기: 쓴 카드는 돌려주고 숙련은 남은 스킬로 옮긴다 */
-const fgC=()=>Math.round(600*cur(ilv(G.mx),1.15,1.1)),canFg=(m,k)=>!rvK(m,k)&&!(m.ps?.k=='mst'&&m.ps.s==k)&&Object.keys(m.sk).length>1&&!m.hr?.[k]&&!(m.fi||[]).includes(k)&&!m.rk,fgN=(m,k)=>m.nat?Math.max(0,m.sk[k]-(m.nat[k]||0)):Math.max(0,Math.min(m.sk[k],Math.max(m.sk[k]-1,(m.lv/4|0)-Math.max(0,m.pend)-(m.sp||0))));
+const fgC=()=>1e5,canFg=(m,k)=>!rvK(m,k)&&!(m.ps?.k=='mst'&&m.ps.s==k)&&Object.keys(m.sk).length>1&&!m.hr?.[k]&&!(m.fi||[]).includes(k)&&!m.rk,fgN=(m,k)=>m.nat?Math.max(0,m.sk[k]-(m.nat[k]||0)):Math.max(0,Math.min(m.sk[k],Math.max(m.sk[k]-1,(m.lv/4|0)-Math.max(0,m.pend)-(m.sp||0))));
 function forget(m,k){if(!canFg(m,k)||!tuN(m)||G.gold<fgC())return-1;m.tu=(m.tu||0)+1;G.gold-=fgC();const n=fgN(m,k),t=m.mt?.[k]||0;delete m.sk[k];if(m.nat)delete m.nat[k];m.mt=m.mt||{};delete m.mt[k];const l=Object.keys(m.sk);for(let i=0;i<t;i++){const x=l[i%l.length];m.mt[x]=(m.mt[x]||0)+1}m.pend=Math.max(0,m.pend)+n;m.off=null;m.hd=null;m.rr=0;autoRoll(m,k);refresh(m);return n}
 /* ---- 장비 ---- */
 const isP=it=>it.slot=='neck'||it.slot=='ring'||it.slot=='off'&&it.c!='war'; // 기본값이 공격력 %인 칸
@@ -1593,7 +1593,7 @@ function rrChk(){const o=G.rr0,n=G.rr0=G.rr0||{},f=[];for(const c in RAR)for(con
 function cxChk(){const o=G.cxs,n={};let up=0;for(const c in CXB){n[c]=cxS(c);if(o&&n[c]>(o[c]||0)){up=1;emit('cx',c,n[c])}}if(!o||up){G.cxs=n;cxUp();for(const m of G.ms)refresh(m);if(!o&&Object.values(n).some(x=>x))emit('cx')}}
 const GODS={lumen:{n:'루멘',t:'새벽의 성직자',c:'#ffd98a',e:{atk:1,hp:1},d:'고르게 강해지고 싶을 때'},bark:{n:'바르크',t:'불꽃의 원소술사',c:'#ff6a4a',e:{atk:1.8},d:'여정의 보스를 뚫고 싶을 때'},groa:{n:'그로아',t:'대지의 전사',c:'#8fd07a',e:{hp:2},d:'깊은 층에서 버티고 싶을 때'},silua:{n:'실루아',t:'달빛의 망자술사',c:'#a8b8ff',e:{xp:3},d:'신입을 빨리 키우고 싶을 때'},mori:{n:'모리',t:'풍요의 궁수',c:'#ffb84a',e:{gold:3,mat:3},d:'건물과 세트에 투자할 때'},perna:{n:'페르나',t:'운명의 도적',c:'#d88aff',e:{luck:3,ess:3},d:'좋은 장비와 정수를 노릴 때'}},
  GEN={skill:'스킬 피해',atk:'피해',hp:'생명력',xp:'경험치',gold:'골드',mat:'재료',luck:'득템 확률',ess:'정수 확률'},GBASE=3,godE=g=>g?GODS[g].e:{atk:1,hp:1},godV=(k,g=G.god)=>+((godE(g)[k]||0)*(G.bf+(g?GBASE:0))*(g?1+.05*tlE('god'):1)).toFixed(1),godB=k=>1+(godV(k)+cxV(k))/100,
- godC=()=>G.god?Math.round(4000*cur(ilv(G.mx),1.15,1.1)*(1-.2*tlS('god'))):0,setGod=k=>{const c=godC();if(!ulk('god')||!GODS[k]||k==G.god||G.gold<c)return false;G.gold-=c;G.god=k;refreshAll();return true},
+ godC=()=>G.god?Math.round(1e7*(1-.2*tlS('god'))):0,setGod=k=>{const c=godC();if(!ulk('god')||!GODS[k]||k==G.god||G.gold<c)return false;G.gold-=c;G.god=k;refreshAll();return true},
  statS=m=>TK.reduce((a,t)=>a+Math.round(m.tal[t]*100),0);
 /* 길드장: 직접 돌보는 사람. 나머지는 길드원이고 장비, 스킬, 배치를 알아서 한다 */
 /* 용사 넷: 직접 키우고 탑에 오르는 사람. 길드장과 겸할 수 없다 */
@@ -1690,7 +1690,7 @@ let hbT=0,asT=0,avT=0;function tend(){if(G.intro)return;supChk();sueChk();ldChk(
  for(const m of G.ms)if(!m.he){if(trW(m)){m.tr=trA(m);refresh(m)}if(g3W(m))g3Auto(m)}
  slUp();skSee();cxChk();ldNews();rrChk();rsChk();fameChk();for(const m of G.ms)if(!m.rn&&rvR(m)){m.rn=1;emit('rvd',m)}
  G.un=keep;for(const m of mb)if(!m.hc&&(m.pend>0||fuDue(m))){m.man=m.fs=0;autoRoll(m);if(fuDue(m))autoPick([m])}
- if(!L.some(m=>(m.pr||0)<3&&m.lv>=PRL[m.pr||0]))for(const m of mb)if(canPr(m)&&G.gold>prCost(m).g*3&&!dwN(prCost(m).d,prCost(m))){promote(m,brA(m));T.pr++}
+ if(!L.some(m=>(m.pr||0)<3&&m.lv>=PRL[m.pr||0]))for(const m of mb)if((m.pr||0)<2&&canPr(m)&&G.gold>prCost(m).g*3&&!dwN(prCost(m).d,prCost(m))){promote(m,brA(m));T.pr++}
  {const l=gFree().sort((a,b)=>potN(b)-potN(a));while(l.length&&G.ms.length<CAP()){const m=l.shift();hire(m);T.in++;if(m.nw||!S1(m))emit('gin',m)}while(l.length>=gmax()){sendOff(l.pop());T.out++}}
  if((G.as??1)&&G.bag.length>=BAG()*.9&&(G.time>asT||G.time<asT-400)){asT=G.time+120;const l=junkL();for(const b of l){const g=worth(b);G.gold+=g;T.gold+=g;T.sell++}if(l.length){const s=new Set(l);G.bag=G.bag.filter(b=>!s.has(b));emit('asl',l.length)}}
  for(const m of G.ms)if(!m.gn&&grown(m)){m.gn=1;emit('gro',m)}
@@ -1815,7 +1815,7 @@ const skPool=m=>Object.keys(SK).filter(k=>canTeach(m,k)&&(m.sk[k]||SK[k].r<2&&(!
 const skLeft=m=>skPool(m).length>0;
 function offer(m){if(m.off&&m.off.length&&m.off.every(k=>canTeach(m,k)))return m.off;const ks=skPool(m),mix=a=>a.map(k=>[R()**(1/rtW(m,k)),k]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]),own=mix(ks.filter(k=>m.sk[k])),nw=mix(ks.filter(k=>!m.sk[k]&&!SK[k].r)),ra=mix(ks.filter(k=>!m.sk[k]&&SK[k].r)),o=[];if(own.length){if(R()<.5)own.sort((a,b)=>m.sk[b]-m.sk[a]);o.push(own.shift())}if(ra.length&&(R()<.08||!own.length&&!nw.length&&!o.length))o.push(ra[0]);if(own.length&&Object.keys(m.sk).length>2&&R()<.6)o.push(own.shift());o.push(...mix([...own,...nw]).slice(0,3-o.length));{const x=insK(m);if(x&&!o.includes(x))o.length>2?o[0]=x:o.push(x)}return m.off=mix(o)}
 /* 카드 다시 뽑기: 한 번 고를 때 세 번까지, 한 장은 붙잡아 둘 수 있다 */
-const cdC=m=>Math.round(120*[1,2.5,6][m.rr||0]*cur(ilv(G.mx),1.15,1.1));
+const cdC=m=>[1e3,2500,6e3][m.rr||0];
 function redraw(m){if((m.rr||0)>2||G.gold<cdC(m))return false;G.gold-=cdC(m);m.rr=(m.rr||0)+1;const h=m.hd,old=m.off||[];let o;for(let i=0;i<6;i++){m.off=null;o=offer(m);if(o.some(k=>!old.includes(k)))break}if(h&&!o.includes(h)&&canTeach(m,h))o[0]=h;return true}
 const recK=m=>{const o=offer(m);return[...o].sort((a,b)=>(SK[b].r-SK[a].r)*(m.sk[a]&&m.sk[b]?0:9)+(m.sk[b]||0)-(m.sk[a]||0))[0]};
 /* 직접 고르는 모험가(m.man)이 아니면 카드 대신 무작위로 오른다. 별이 많은 스킬일수록 잘 오르고, 새 스킬은 셋에 하나꼴 */
@@ -1844,7 +1844,7 @@ const canRd=m=>!m.rd&&!m.rk&&m.lv>4&&(rdPlan(m).n>0||(m.fu||[]).length>0||(m.pr|
 /* 다시 찍기 기회: 처음 넷, 여정 10%마다 하나, 100레벨이 전수하고 떠날 때마다 하나. S급은 쓰지 않는다 */
 const rdN=()=>Math.max(0,4+Math.floor((twTop()-1)/10)+G.ret.filter(r=>r.lv>99&&(r.k||r.st)).length-(G.rdu||0)),rdF=m=>S1(m),rdOk=m=>canRd(m)&&(rdF(m)||rdN()>0);
 const g3Free=m=>Object.keys(m.sk).length<maxS(m),g3Pool=m=>skPool(m).filter(k=>!m.sk[k]),g3Up=m=>Object.keys(m.sk).filter(k=>m.sk[k]<MAXR),
- g3C=m=>Math.round(120*[1,2.5,6][m.g3r||0]*cur(ilv(G.mx),1.15,1.1));
+ g3C=m=>[1e6,25e5,6e6][m.g3r||0];
 function g3Offer(m){if(m.g3o&&m.g3o.length&&m.g3o.every(k=>!m.sk[k]))return m.g3o;const mix=a=>a.map(k=>[R(),k]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]),l=g3Pool(m),ra=mix(l.filter(k=>SK[k].r)),co=mix(l.filter(k=>!SK[k].r)),o=ra.slice(0,1),z=mix([...co,...ra.slice(1)]);return m.g3o=mix([...o,...z.slice(0,3-o.length)])}
 function g3Roll(m){const c=g3C(m);if((m.g3r||0)>2||G.gold<c)return false;G.gold-=c;m.g3r=(m.g3r||0)+1;const old=m.g3o||[];for(let i=0;i<6;i++){m.g3o=null;if(g3Offer(m).some(k=>!old.includes(k)))break}return true}
 function g3End(m){m.g3=1;m.off=null;delete m.g3o;delete m.g3r;refresh(m)}
@@ -2725,7 +2725,7 @@ function addC(o,k,n){n=Math.round(n);if(n<1)return;if(k[0]=='c'||k[0]=='r')addMa
 /* 풍차: 다섯 번째 밤 뒤. 재료 여러 개를 다른 재료 하나로 바꾼다 */
 const mlOn=()=>(rgS(1)?.night||0)>5,mlC=(a,b)=>3+3*Math.max(0,b-a),mlGo=(t,a,b,n)=>{const c=mlC(a,b)*n,A=t+a,B=t+b;if(a==b||n<1||(G.mat[A]||0)<c||(G.mat[B]||0)+n>mcap())return false;G.mat[A]-=c;G.mat[B]=(G.mat[B]||0)+n;return true};
 /* 처음 30분: 첫 카드, 처음 세 번 바로 만들기, 첫 전설. 이미 지나온 길드에는 나오지 않는다 */
-const FQN=3,fqOn=()=>ulk('forge')&&G.gr[TW]&&twTop()<=10&&(G.fq||0)<FQN,fqCost=m=>Math.round(20*cur(Math.max(1,m.lv),1.15,1.1)),
+const FQN=3,fqOn=()=>ulk('forge')&&G.gr[TW]&&twTop()<=10&&(G.fq||0)<FQN,fqCost=()=>100,
  fqGap=m=>['weapon','armor','helm','off','gloves','boots','ring','neck'].find(s=>!m.eq[s])||['weapon','armor','helm','off','gloves','boots','ring','neck'].find(s=>(m.eq[s]?.r||0)<2&&!m.eq[s].lk);
 function earlyInit(){if(G.fc==null)G.fc=!G.intro&&G.maxlv>6?1:0;if(G.bye==null)G.bye=!G.intro&&G.time>3600?1:0;G.fq=G.fq||0}
 function fqMake(m,s){if(!fqOn()||!s||G.gold<fqCost(m))return null;let it;for(let i=0;i<80;i++){it=mk(m.lv,2,s);if(fitC(it,m))break}if(!fitC(it,m))return null;G.gold-=fqCost(m);G.fq++;G.made++;equip(it,m);return it}
